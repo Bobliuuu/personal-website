@@ -114,7 +114,7 @@ function moon() { const c = new THREE.OrthographicCamera(-13, 13, 12, -12, 1, 70
 
 // ---------------- camera ----------------
 const lv = U.uLv.value, off = U.uOff.value, user = new Array(12).fill(null); let W, H, port;
-function size() { W = innerWidth; H = innerHeight; port = W < 761 && H > W; const q = dpr(1.5); R.setPixelRatio(1); R.setSize(Math.round(W * q), Math.round(H * q), false); post.size(Math.round(W * q), Math.round(H * q)); cam.aspect = W / H; scroll.k = 6; } addEventListener('resize', size); size();
+function size() { W = innerWidth; H = innerHeight; port = W < 761 && H > W; const q = dpr(1.5) * Q; R.setPixelRatio(1); R.setSize(Math.round(W * q), Math.round(H * q), false); post.size(Math.round(W * q), Math.round(H * q)); cam.aspect = W / H; scroll.k = 6; } addEventListener('resize', size); size();
 main.style.height = `${N * 100 * .88}vh`; document.querySelectorAll('section').forEach(s => s.style.height = `${100 * .88 * N / N}vh`);
 const V3 = (...a) => new THREE.Vector3(...a);
 function shot(s, i, k) { // k: -.5..+.5 drift through the stop
@@ -152,7 +152,7 @@ scope.position.set(3.38 + .55, L3y() + 1.42, -.1); function L3y() { return 5.7; 
 raycast(0); cinema(0); pose(0); moon(); for (let i = 0; i < 12; i++) bake(i);
 let rot = 0, tick = 0, isReady = false;
 loop((t, dt) => {
-  clock += dt; tick++; U.uT.value = reduced ? 3 : clock; const T0 = reduced ? 2.2 : clock, st = frameCam(clock, dt); active = stops[st.cur].id ? -1 : st.room; lights(st, dt); pose(T0);
+  clock += dt; tick++; if (clock > 2 && ++seen) { slow = slow * .97 + dt * .03; if (seen > 90 && slow > .0215 && Q > .8) { Q -= .1; seen = 0; size(); } } U.uT.value = reduced ? 3 : clock; const T0 = reduced ? 2.2 : clock, st = frameCam(clock, dt); active = stops[st.cur].id ? -1 : st.room; lights(st, dt); pose(T0);
   scope.rotation.set(.82 + .05 * S(T0 * .3), 2.35 + .12 * S(T0 * .21), 0); reelA.rotation.x = T0 * 2.2; reelB.rotation.x = T0 * 1.7; { const r = ROOMS[11].b, d = dolls.at(-1).P[PARTS.indexOf('haR')]; can.position.setFromMatrixPosition(d).add(V3((r[0] + r[1]) / 2, r[2], 0)); can.rotation.set(0, 2.75, -.25 - .1 * S(T0)); can.position.y -= .12; }
   if (active < 0 || active === 0) tick % 3 === 0 && raycast(T0); if (active < 0 || active === 8) tick % 3 === 1 && cinema(T0);
   const z = smooth(N - 1.75, N - 1.12, st.x); front.visible = z > .001; front.position.set(0, (1 - z) ** 1.6 * 17, 1.86 + (1 - z) * 1.6); front.rotation.x = -(1 - z) * .16; U.uShut.value = smooth(.8, 1, z);

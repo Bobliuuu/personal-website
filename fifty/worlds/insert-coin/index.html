@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Insert Coin · Jerry Zhu</title>
+<link rel="stylesheet" href="/fonts/dela-gothic-one/font.css"><link rel="stylesheet" href="/fonts/m-plus-rounded-1c/font.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/webgpu":"/vendor/three/three.webgpu.js","three/tsl":"/vendor/three/three.tsl.js","three/addons/":"/vendor/three/addons/"}}</script>
+<style>
+html,body{margin:0;background:#0b1526;color:#fff6e3;font-family:'M PLUS Rounded 1c',sans-serif}
+body{height:1600vh;overflow-x:hidden}
+.hots{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.hot{position:absolute;left:0;top:0;pointer-events:auto;border-radius:10px;visibility:hidden;cursor:pointer;background:none;border:0}
+.hot:focus-visible{outline:4px solid #ffc53d;outline-offset:4px}
+#list{position:fixed;inset:auto 0 0 0;padding:26px 22px 74px;background:#f7f2e6;color:#1c2233;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:none;border-radius:20px 20px 0 0;visibility:hidden}
+#list h2{font:400 24px 'Dela Gothic One',sans-serif;margin:0 0 10px}#list ul{margin:0;padding:0;list-style:none;columns:2;column-gap:18px;font-size:12.5px;line-height:1.32;font-weight:500}#list li{break-inside:avoid;margin:0 0 7px}#list b{font-weight:800;display:block}
+#list.on{transform:none;visibility:visible}
+@media (max-aspect-ratio:4/5){#list{display:block}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style></head><body><main class="sr" id="sr"></main><section id="list"></section>
+<script type="module" src="./main.js"></script><script type="module" src="/shared/nav.js"></script></body></html>

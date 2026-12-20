@@ -1,8 +1,7 @@
 *{box-sizing:border-box;margin:0}
 html{background:#2b1d14;color:#2a211b;font-family:"Cabin Condensed",sans-serif;-webkit-font-smoothing:antialiased}
 #track{height:1200vh}
-#gl,#pins{position:fixed;inset:0;width:100%;height:100%;display:block}#gl{touch-action:pan-y}#pins{pointer-events:none}
-#pins line{stroke:#fbf4e2;stroke-width:1.6}#pins circle{fill:#e8533a;stroke:#fbf4e2;stroke-width:2}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}#gl{touch-action:pan-y}
 #veil{position:fixed;inset:0;background:#2b1d14;color:#f3dfb8;display:grid;place-items:center;font:400 22px "Bowlby One";transition:opacity 1s;pointer-events:none}html[data-ready] #veil{opacity:0}
 main section{position:fixed;inset:0;pointer-events:none;visibility:hidden;opacity:0}
 a{color:inherit;pointer-events:auto;text-underline-offset:.16em;text-decoration-thickness:1.5px}a:focus-visible,button:focus-visible{outline:3px solid #e8533a;outline-offset:3px}

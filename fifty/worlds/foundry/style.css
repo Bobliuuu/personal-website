@@ -1,0 +1,13 @@
+*{box-sizing:border-box;margin:0}html{background:#120d0b;color:#f6e7d3}body{font:400 17.5px/1.42 "Zilla Slab",serif;overflow-x:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}main{position:relative;pointer-events:none}section{height:100vh}
+.in{position:fixed;opacity:0;visibility:hidden;left:6vw;top:50%;transform:translateY(-50%);width:min(30vw,440px)}.r .in{left:auto;right:6vw}.in.on{visibility:visible}.in.on a{pointer-events:auto}
+h2{font:900 clamp(52px,6.4vw,104px)/.84 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:-.005em;margin:0 0 .24em -.03em;text-wrap:balance}
+.lead{font-size:22px;line-height:1.34;font-weight:500}p,li{text-wrap:pretty}p+p,p+h3{margin-top:.9em}h3{font-weight:700;font-size:19px;line-height:1.2}h3 span{display:block;font-weight:400;font-size:16px;opacity:.82;margin-top:.15em}ul{list-style:none;padding:0;margin-top:.55em}li{font-size:16.5px;line-height:1.36}li+li{margin-top:.45em}
+a{color:inherit;font-weight:700;text-decoration-thickness:1px;text-underline-offset:4px}a:hover{text-decoration-thickness:3px}a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#hero .in{top:7vh;transform:none;width:min(34vw,500px)}
+.three .in{left:6vw;right:6vw;width:auto;top:auto;bottom:6.5vh;transform:none}.three h2{display:none}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0 4.5vw}.three li{font-size:16px}
+#snd{position:fixed;right:30px;top:26px;background:none;border:0;border-bottom:1px solid;color:inherit;font:700 16px "Zilla Slab",serif;padding:2px 0;cursor:pointer;mix-blend-mode:normal}
+#end{color:#1c231d}#end .links{display:flex;flex-wrap:wrap;gap:.25em 1.1em;margin-top:.8em;font-size:19px}#end .mail{font-size:24px}
+#end .in{top:6vh;transform:none;width:min(88vw,860px)}#end h2{margin-bottom:.12em}
+body.day #snd{color:#1c231d}
+@media(max-width:760px){body{font-size:16px}.in,.r .in,.three .in{left:22px;right:22px;width:auto;top:auto;bottom:74px;transform:none}h2{font-size:54px}.lead{font-size:18px}li,.three li{font-size:15px;line-height:1.3}li+li{margin-top:.35em}.cols{display:block}.cols>div+div{margin-top:.7em}.d{display:none}h3{font-size:17px}h3 span{font-size:15px}#hero .in{width:auto;top:70px;bottom:auto;right:110px}#snd{right:20px;top:18px}#end .in{top:70px;bottom:auto;width:auto}#end .links{font-size:17px}#end .mail{font-size:20px}}

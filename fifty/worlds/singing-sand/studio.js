@@ -1,19 +1,19 @@
 // One photographic studio: a big softbox, a hard sun, coloured paper on the floor.
 import * as THREE from 'three';
 import { noise } from '/shared/glsl.js';
-export const SP = 44, TOP = 2.4, HALF = 5;
+export const SP = 40, TOP = 2.4, HALF = 5;
 export const L = new THREE.Vector3(-.62, .60, -.50).normalize();
-export const S = { uPap: { value: Array.from({ length: 10 }, () => new THREE.Color()) }, uBg: { value: new THREE.Color() }, uSh: { value: null }, uShM: { value: new THREE.Matrix4() }, uL: { value: L }, uT: { value: 0 } };
+export const S = { uPap: { value: Array.from({ length: 10 }, () => new THREE.Color()) }, uBg: { value: new THREE.Color() }, uSh: { value: null }, uShM: { value: new THREE.Matrix4() }, uL: { value: L }, uT: { value: 0 }, uBox: { value: new THREE.Vector2() } };
 export const common = /* glsl */`${noise}
 #define PI 3.14159265
-uniform vec3 uBg,uL;uniform vec3 uPap[10];uniform sampler2D uSh;uniform mat4 uShM;uniform float uT;
+uniform vec3 uBg,uL;uniform vec3 uPap[10];uniform sampler2D uSh;uniform mat4 uShM;uniform float uT;uniform vec2 uBox;
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 vec3 paper(float x){float i=clamp(floor(x/${SP}.+.5),0.,9.);return uPap[int(i)];}
 float box(vec2 q,vec2 h,float s){vec2 d=abs(q)-h;return smoothstep(s,-s,max(d.x,d.y));}
 vec3 env(vec3 d){float y=d.y;vec3 c=mix(uBg*.55,mix(uBg*.75,vec3(.62,.60,.58),.35)*.62,smoothstep(-.1,.5,y));c=mix(c,vec3(.30,.29,.28),smoothstep(.35,1.,y)*.8);
- if(y>.02){vec2 q=d.xz/y;c+=vec3(1.,.97,.92)*3.6*box(q-vec2(-.75,-1.1),vec2(.95,.42),.10);c+=vec3(1.,.95,.88)*1.5*box(q-vec2(1.9,.5),vec2(.28,1.5),.14);c+=vec3(.9,.95,1.)*.5*box(q-vec2(-.2,2.4),vec2(1.6,.3),.2);}
+ if(y>.02){vec2 q=d.xz/y;c+=vec3(1.,.97,.92)*3.4*box(q-vec2(-.75,-1.3),vec2(.95,.42),.10);{vec2 b=mat2(.82,.57,-.57,.82)*(q-uBox);c+=vec3(1.,.96,.9)*(2.1*box(b-vec2(-.10,0.),vec2(.07,2.2),.09)+.9*box(b-vec2(.19,0.),vec2(.025,2.2),.05));}c+=vec3(1.,.95,.88)*1.5*box(q-vec2(1.9,.5),vec2(.28,1.5),.14);c+=vec3(.9,.95,1.)*.5*box(q-vec2(-.2,2.4),vec2(1.6,.3),.2);}
  return c;}
-float shadow(vec3 p,float r){vec3 q=(uShM*vec4(p,1.)).xyz*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;float a=ign(gl_FragCoord.xy)*6.283,b=0.,n=0.;for(int i=0;i<8;i++){float R=sqrt((float(i)+.5)/8.)*.016*r;float z=texture(uSh,q.xy+R*vec2(cos(a+float(i)*2.4),sin(a+float(i)*2.4))).x;if(z<q.z-.001){b+=q.z-z;n++;}}
+float shadow(vec3 p,float r){vec3 q=(uShM*vec4(p,1.)).xyz*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;float a=ign(gl_FragCoord.xy)*6.283,b=0.,n=0.;for(int i=0;i<6;i++){float R=sqrt((float(i)+.5)/6.)*.016*r;float z=texture(uSh,q.xy+R*vec2(cos(a+float(i)*2.4),sin(a+float(i)*2.4))).x;if(z<q.z-.001){b+=q.z-z;n++;}}
  float w=n>0.?clamp(b/n*.30,.0006,.02)*r:.0006;float s=0.;for(int i=0;i<16;i++){float R=sqrt((float(i)+.5)/16.)*w;s+=step(q.z-.0012-R*.2,texture(uSh,q.xy+R*vec2(cos(a+float(i)*2.4),sin(a+float(i)*2.4))).x);}return s/16.;}
 `;
 const base = { glslVersion: THREE.GLSL3, side: THREE.DoubleSide };
@@ -24,7 +24,7 @@ void main(){int ty=int(vA.x+.5);vec3 N=normalize(gl_FrontFacing?vN:-vN),V=normal
  else if(ty==3){float h=vnoise(vec3(vO.x*1.5,vO.yz*160.));c*=.75+.4*h;}
  else if(ty==16){c*=.7+.6*vnoise(vP*60.);}
  else c*=.95+.1*vnoise(vP*9.);
- ro=clamp(ro,.05,1.);float nl=max(dot(N,uL),0.),s=nl>0.?shadow(vP+N*.02,1.):0.;vec3 f0=mix(vec3(.045),c,me),R=reflect(-V,N);float fr=pow(1.-max(dot(N,V),0.),5.);vec3 F=f0+(1.-f0)*fr*(1.-ro*.7);
+ ro=clamp(ro,.05,1.);float nl=max(dot(N,uL),0.),s=nl>0.?shadow(vP+N*.02,1.):0.;vec3 f0=mix(vec3(.045),c,me),R=reflect(-V,N);float fr=pow(1.-max(dot(N,V),0.),5.);vec3 F=f0+(1.-f0)*fr*(1.-ro*.7)*(ty==1?.25:1.);
  vec3 H=normalize(uL+V);float a=ro*ro;a*=a;float nh=max(dot(N,H),0.),d=nh*nh*(a-1.)+1.,sp=a/(PI*d*d)*.25;
  vec3 e=vec3(0);if(ro>.5)e=mix(env(N),env(R),.35);else{for(int i=0;i<4;i++){vec3 j=hash33(vec3(gl_FragCoord.xy,float(i)*7.))-.5;e+=env(normalize(R+j*ro*1.4));}e*=.25;}
  vec3 am=mix(uBg*.42,vec3(.5,.5,.52),N.y*.5+.5)*.85;vec3 k=c*(1.-me)*(am+vec3(3.1,2.95,2.7)*nl*s)+F*e+F*min(sp,12.)*nl*s*vec3(3.1,2.95,2.7);

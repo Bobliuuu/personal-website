@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Jerry Zhu, a pop-up book</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c5d6b">
+<link rel="stylesheet" href="/fonts/chango/font.css"><link rel="stylesheet" href="/fonts/literata/font.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<style>
+*{box-sizing:border-box;margin:0}html{background:#1c5d6b;-webkit-text-size-adjust:100%}body{height:1300vh;overflow-x:hidden;font-family:"Literata",serif;color:#141f3d}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#open{position:fixed;inset:0;z-index:9;background:#1c5d6b;color:#f8f4ea;display:grid;place-items:center;font:24px Chango;transition:opacity .7s;pointer-events:none}#open.gone{opacity:0}
+.pg{position:fixed;left:0;top:0;width:600px;height:290px;transform-origin:0 0;display:none;font-size:22px;line-height:1.32;font-weight:500;backface-visibility:hidden}
+.pg h2{font:400 46px/1 Chango,sans-serif;margin-bottom:10px;letter-spacing:-.01em}.pg h3{font:400 30px/1.05 Chango,sans-serif;margin-bottom:3px}.pg .w{font-style:italic;font-size:19px;margin-bottom:6px;opacity:.95}.pg p+p{margin-top:7px}.pg.lt{color:#fdf8ea}
+.pg ul{list-style:none;padding:0;columns:2;column-gap:22px}.pg li{break-inside:avoid;margin-bottom:7px;font-size:18px;line-height:1.22}.pg li a{font:400 20px Chango}
+.pg .go{display:flex;flex-wrap:wrap;gap:8px 20px;font:400 27px/1.15 Chango}
+a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:.14em}a:hover{text-decoration-style:wavy}a:focus-visible,[role=slider]:focus-visible{outline:4px solid #f6b520;outline-offset:4px;border-radius:4px}
+#tab{position:fixed;left:0;top:0;width:150px;height:64px;margin:-32px 0 0 -75px;cursor:grab;touch-action:none;display:none}#tab:active{cursor:grabbing}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:700px){.pg{width:calc(100vw - 40px);height:auto;left:20px;transform:none!important;font-size:16px;line-height:1.3;color:#fdf8ea;transition:opacity .25s;backface-visibility:visible}.pg h2{font-size:29px;margin-bottom:6px}.pg h3{font-size:21px}.pg .w{font-size:15px;margin-bottom:3px}.pg li{font-size:14px;margin-bottom:5px}.pg li a{font-size:16px}.pg .go{font-size:20px;gap:6px 16px}#tab{width:96px;margin-left:-48px}}
+</style></head><body><div id="open">Cutting along the lines</div><canvas id="v" aria-hidden="true"></canvas><main></main><div id="tab" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-label="Pull tab"></div>
+<script type="module" src="main.js"></script><script type="module" src="/shared/nav.js"></script></body></html>

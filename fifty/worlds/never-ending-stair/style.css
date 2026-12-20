@@ -1,0 +1,15 @@
+*{box-sizing:border-box;margin:0}html{background:#7cc4bd;font:400 18px/1.42 "Alegreya Sans",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}#page{position:relative;height:1050vh;pointer-events:none}
+.s{position:fixed;left:6vw;bottom:0;top:0;width:min(26rem,31vw);display:flex;flex-direction:column;justify-content:center;gap:1.05rem;color:var(--ink);opacity:0;visibility:hidden;transition:none}
+.s a,.s button{pointer-events:auto}.s.r{left:auto;right:6vw}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h2{font:400 clamp(2.5rem,4.5vw,4.6rem)/.96 Forum,serif;text-wrap:balance;letter-spacing:-.01em}
+h3{font:400 1.62rem/1.1 Forum,serif}h3 time{display:block;font:500 .95rem/1.5 "Alegreya Sans"}
+.s p{text-wrap:pretty}.lead{font-size:1.34rem;line-height:1.3;font-weight:500}
+.job{display:grid;gap:.3rem}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.18em}a:hover{text-decoration-thickness:3px}a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:3px}
+ul{list-style:none;padding:0;display:grid;gap:.6rem}.doors{gap:.42rem}.doors li{line-height:1.25;font-size:1rem}.doors a{font:400 1.36rem/1.1 Forum;margin-right:.5em}
+.row{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:1.16rem;font-weight:500}.mail{font:400 clamp(1.7rem,2.7vw,2.7rem)/1.1 Forum}
+#labels a{position:fixed;left:0;top:0;display:block;border-radius:40% 40% 0 0/30% 30% 0 0;visibility:hidden}#labels a:focus-visible{outline:3px solid #fff}
+#crank{position:fixed;right:0;bottom:0;width:150px;height:150px;background:none;border:0;cursor:grab;touch-action:none;border-radius:50%}#crank:active{cursor:grabbing}
+@media(max-width:760px){.s,.s.r{left:22px;right:22px;width:auto;justify-content:flex-end;padding-bottom:78px;gap:.6rem}h2{font-size:2rem}.lead{font-size:1.12rem}.s p{font-size:1rem;line-height:1.34}.job p:nth-of-type(n+2){display:none}.doors{grid-template-columns:1fr 1fr;gap:.5rem .9rem}.doors li{font-size:0}.doors a{font-size:1.2rem}h3{font-size:1.4rem}#crank{width:92px;height:92px}.s{padding-right:0}}

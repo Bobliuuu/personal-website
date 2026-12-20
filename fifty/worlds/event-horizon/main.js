@@ -9,8 +9,8 @@ const R = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, powerPrefe
 /* ---- words that live out there ---- */
 const tx = (w, hh, f) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, hh); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center'; f(g, w, hh); const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return t; };
 const JOBS = [['StackAdapt', 4], ['Super.com', 3], ['Aview International', 4], ['OPENLANE', 3], ['Aviato', 3], ['Omdena', 3]].map(([c, n]) => ({ e: job(c), n, s: c.replace(' International', '') }));
-const tBand = tx(8192, 272, (g, w, hh) => { g.font = '600 224px "Bodoni Moda"'; JOBS.forEach((j, i) => { const x = (5.5 - i) / 6 * w; g.fillText(j.s, x, hh * .55); g.save(); g.translate((i + 1) / 6 * w % w, hh / 2); for (const k of [-1, 0, 1]) { g.beginPath(); g.arc(k * 62, 0, k ? 7 : 13, 0, 7); g.fill(); } g.restore(); }); g.fillRect(0, 3, w, 4); g.fillRect(0, hh - 7, w, 4); });
-const tName = tx(4096, 1024, (g, w, hh) => { g.font = `600 ${tall ? 660 : 620}px "Bodoni Moda"`; g.letterSpacing = tall ? '0px' : '30px'; g.fillText('JERRY ZHU', w / 2, hh * .54); });
+const tBand = tx(8192, 272, (g, w, hh) => { g.font = '600 224px "Bodoni Moda"'; JOBS.forEach((j, i) => { const x = (5.5 - i) / 6 * w; g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeText(j.s, x, hh * .55); g.fillText(j.s, x, hh * .55); g.save(); g.translate((i + 1) / 6 * w % w, hh / 2); for (const k of [-1, 0, 1]) { g.beginPath(); g.arc(k * 62, 0, k ? 7 : 13, 0, 7); g.fill(); } g.restore(); }); g.fillRect(0, 3, w, 4); g.fillRect(0, hh - 7, w, 4); });
+const tName = tx(4096, 1024, (g, w, hh) => { g.font = `600 ${tall ? 660 : 620}px "Bodoni Moda"`; g.letterSpacing = tall ? '0px' : '30px'; g.strokeStyle = '#fff'; g.lineWidth = 15; g.strokeText('JERRY ZHU', w / 2, hh * .54); g.fillText('JERRY ZHU', w / 2, hh * .54); });
 
 /* ---- passes ---- */
 const cam2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), scn = new THREE.Scene(); quad.frustumCulled = false; scn.add(quad);
@@ -38,7 +38,7 @@ note('.in2.ink', .962, 1.1, h('h2', 'Messages do get out.'), h('p.mail', h('a', 
 const T = tall, D = T ? 1.32 : 1;
 const PLAN = [
   [0, 0, 4.6, 17.5 * D, T ? 0 : .0, T ? .02 : .17, -5, 42], [.05, 4, 6, 16 * D, T ? 0 : -.06, T ? 0 : .13, -6, 42],
-  [J0, 30, 9, 15 * D, T ? 0 : -.30, T ? -.34 : .0, 7, 44], [J0 + JW, 90, -14, 16 * D, T ? 0 : .34, T ? -.34 : -.05, 12, 44], [J0 + 2 * JW, 150, 3, 13.5 * D, T ? 0 : -.36, T ? -.36 : .22, -22, 46], [J0 + 3 * JW, 210, 52, 21 * D, T ? 0 : .42, T ? -.36 : 0, 0, 44], [J0 + 4 * JW, 270, 15, 14.5 * D, T ? 0 : -.36, T ? -.36 : .12, 26, 44], [J0 + 5 * JW, 330, -32, 18 * D, T ? 0 : .40, T ? -.36 : -.16, -3, 44],
+  [J0, 30, 9, 15 * D, T ? 0 : -.30, T ? -.42 : .0, 7, 44], [J0 + JW, 90, -14, 16 * D, T ? 0 : .34, T ? -.42 : -.05, 12, 44], [J0 + 2 * JW, 150, 3, 13.5 * D, T ? 0 : -.36, T ? -.42 : .22, -22, 46], [J0 + 3 * JW, 210, 52, 21 * D, T ? 0 : .42, T ? -.42 : 0, 0, 44], [J0 + 4 * JW, 270, 15, 14.5 * D, T ? 0 : -.36, T ? -.42 : .12, 26, 44], [J0 + 5 * JW, 330, 27, 18 * D, T ? 0 : .42, T ? -.42 : .06, -14, 44],
 ];
 const cam = { p: V3(), r: V3(), u: V3(), f: V3(), tan: .5 }, A = V3(), B = V3(), C = V3(); let boost = [0, 0];
 const ease = t => t * t * (3 - 2 * t), rad = Math.PI / 180;
@@ -60,9 +60,9 @@ function frame(t, dt) {
   for (const f of flares) if (f.w > 0) { f.z += dt; f.w = Math.max(0, f.w - dt * (f.z < .6 ? 0 : .13)); } ambient -= dt; if (ambient < 0 && !reduced) { ambient = 5; flares[5].set(3.6 + Math.random() * 4, Math.random() * 6.28, 0, .75); }
   if (s < .88) {
     aim(s, t); for (const [a, b] of [['uCam', 'p'], ['uR', 'r'], ['uU', 'u'], ['uF', 'f']]) hu[a].value.copy(cam[b]); hu.uTan.value = cam.tan; hu.uRel.value = smooth(.572, .592, s) * (1 - smooth(.705, .715, s)); hu.uSteps.value = s > .71 ? 230 : s > .572 ? 150 : 118;
-    hu.uName.value = 1 - smooth(.045, .062, s); hu.uBand.value = smooth(.052, .075, s) * (1 - smooth(.560, .575, s)); // each employer's name drifts past behind the hole while you read
+    hu.uName.value = 1 - smooth(.045, .062, s); hu.uBand.value = smooth(.052, .075, s) * (1 - smooth(.560, .575, s)) * (T ? .38 : 1); // each employer's name drifts past behind the hole while you read
     const ji = clamp((s - J0) / JW, -.6, 5.6), jn = Math.round(ji); hu.uBandPhi.value = 1 / 12 + (T ? .0 : [.012, -.012, .016, -.012, .012, -.014][clamp(jn, 0, 5)] * 0) + (reduced ? 0 : t * .25 / 360) ; // band fixed to the sky; the camera does the travelling
-    { const L = T ? [0, 0, 0, 0, 0, 0] : [34, -34, 30, -30, 34, -2], a = clamp(Math.floor(ji), 0, 5), b = Math.min(5, a + 1); hu.uBandPhi.value = lerp(L[a], L[b], smooth(.2, .8, clamp(ji - a))) / 360; } const nz = -15; hu.uNameR.value.set(T ? 0 : (reduced ? -.4 : Math.sin(t * .11) * .9 - .2 - pointer.sx * 1.1), T ? 8.8 : 5.2, nz, T ? 16 : 34);
+    { const L = T ? [0, 0, 0, 0, 0, 0] : [34, -34, 30, -30, 34, -38], a = clamp(Math.floor(ji), 0, 5), b = Math.min(5, a + 1); hu.uBandPhi.value = lerp(L[a], L[b], smooth(.2, .8, clamp(ji - a))) / 360; } const nz = -15; hu.uNameR.value.set(T ? 0 : (reduced ? -.4 : Math.sin(t * .11) * .9 - .2 - pointer.sx * 1.1), T ? 7.0 : 4.5, nz, T ? 8.9 : 31); if (T) hu.uNameR.value.x = .35;
     pass(mHole, rt); let src = rt; mips.forEach((m, i) => { mDown.uniforms.uTex.value = src.texture; mDown.uniforms.uPx.value.set(.5 / m.a.width, .5 / m.a.height); mDown.uniforms.uThr.value = i ? 0 : .55; pass(mDown, m.a); src = m.a; }); for (let i = mips.length - 2; i >= 0; i--) { mUp.uniforms.uTex.value = i === mips.length - 2 ? mips[i + 1].a.texture : mips[i + 1].b.texture; mUp.uniforms.uAdd.value = mips[i].a.texture; mUp.uniforms.uPx.value.set(1 / mips[i + 1].a.width, 1 / mips[i + 1].a.height); pass(mUp, mips[i].b); }
     mGrade.uniforms.uTex.value = rt.texture; mGrade.uniforms.uBloom.value = mips[0].b.texture; mGrade.uniforms.uB.value = .22; mGrade.uniforms.uWhite.value = Math.pow(smooth(.846, .872, s), 2); pass(mGrade, null);
   } else if (gard) {
@@ -71,4 +71,4 @@ function frame(t, dt) {
   for (const n of notes) { const w = .010, o = clamp(Math.min((s - n.a) / w, (n.b - s) / w)); if (n.o !== o) { n.o = o; n.el.style.opacity = o; n.el.style.visibility = o < .02 ? 'hidden' : 'visible'; n.el.style.setProperty('--k', (1 - o).toFixed(3)); } }
   document.body.classList.toggle('lit', s > .868);
 }
-let first = true, slow = 0, seen = 0; loop((t, dt) => { frame(t, dt); if (first) { first = false; requestAnimationFrame(ready); setTimeout(() => { const g0 = performance.now(); gard = makeGarden(tall); R.shadowMap.needsUpdate = true; R.compileAsync(gard.scene, gcam); console.info('garden', Math.round(performance.now() - g0)); }, 900); } if (t > 4 && q > .55 && scroll.p < .88) { seen++; if (dt > .0245) slow++; if (seen > 90) { if (slow > 55) { q *= .84; size(); } seen = slow = 0; } } });
+let first = true, slow = 0, seen = 0; loop((t, dt) => { frame(t, dt); if (first) { first = false; requestAnimationFrame(ready); setTimeout(() => { gard = makeGarden(tall); R.shadowMap.needsUpdate = true; R.compileAsync(gard.scene, gcam);  }, 900); } if (t > 4 && q > .55 && scroll.p < .88) { seen++; if (dt > .0245) slow++; if (seen > 90) { if (slow > 55) { q *= .84; size(); } seen = slow = 0; } } });

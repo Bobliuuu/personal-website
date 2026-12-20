@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ASCII Cinema · Jerry Zhu</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/fonts/jetbrains-mono/font.css"><link rel="stylesheet" href="/fonts/league-gothic/font.css">
+<style>
+:root{--top:54px;--bot:200px;--ink:#f3ead6}
+html{background:#0c0a0b}body{margin:0;height:1200vh;color:var(--ink);font:400 17px/1.5 "JetBrains Mono",monospace;overflow-x:hidden}
+canvas{position:fixed;left:0;top:var(--top);width:100vw;height:calc(100vh - var(--top) - var(--bot));display:block;cursor:crosshair;touch-action:pan-y}
+header,#b{position:fixed;left:0;right:0;z-index:2;background:#0c0a0b}header{white-space:nowrap;gap:1em;top:0;height:var(--top);display:flex;align-items:center;justify-content:space-between;padding:0 4vw;box-sizing:border-box;font-size:15px}
+header b{font:400 27px/1 "League Gothic",sans-serif;letter-spacing:.02em;transition:color .6s;padding-top:2px}
+button{all:unset;cursor:pointer;padding:.5em 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}button:focus-visible,a:focus-visible{outline:2px solid var(--a,#ffb25e);outline-offset:4px}
+#b{bottom:0;height:var(--bot)}
+.c{position:absolute;inset:0;box-sizing:border-box;padding:24px 4vw 0;display:grid;grid-template-columns:minmax(15rem,.85fr) 2fr;gap:3vw;visibility:hidden;opacity:0;align-items:start}
+.c>div:first-child{padding-left:0}h1,h2,p,ul{margin:0}h1,h2{font:400 clamp(50px,5.2vw,82px)/.9 "League Gothic",sans-serif;text-wrap:balance}h2 a{text-decoration:none}h2 a:hover{text-decoration:underline;text-decoration-thickness:3px}
+.r{color:var(--a,#ffb25e);margin-bottom:.35em}.x{max-width:66ch;padding-top:.35em}a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}a:hover{color:var(--a)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3vw;grid-column:1/-1}.two h2{font-size:clamp(38px,3.6vw,56px);margin-bottom:.12em}.two p{max-width:46ch}.links{display:flex;flex-wrap:wrap;gap:.25em 1.2em;margin-top:.6em}.big{font-size:1.2em}
+.c.solo{grid-template-columns:1fr 1.5fr}.hint{margin-top:.7em;opacity:.85}
+#b::after{content:"";position:absolute;left:0;bottom:0}
+@media(min-width:701px){#b .c{padding-bottom:20px}}
+@media(max-width:700px){:root{--top:50px;--bot:min(42vh,370px)}body{font-size:14.5px;line-height:1.45}header{font-size:12px}header b{font-size:21px}header button{font-size:10.5px}.c,.c.solo{display:block;padding:16px 1.3rem 0}h1,h2{font-size:46px;margin-bottom:.1em}.two{display:grid;grid-template-columns:1fr;gap:.7rem}.two h2{font-size:34px}#b{height:var(--bot)}.links{gap:.15em 1em}}
+</style><script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script></head>
+<body><header><b id="reel">Reel one</b><button id="stock" type="button">Film stock</button></header><main id="b"></main><script type="module" src="./main.js"></script><script type="module" src="/shared/nav.js"></script></body></html>

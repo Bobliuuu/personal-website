@@ -1,0 +1,6 @@
+<!doctype html><body style="margin:0;background:#222"><script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script><canvas id="c"></canvas><script type="module">
+import * as THREE from 'three'; import {FEEDS,frag} from '../feeds.js'; import {glyphs} from '../glyph.js';
+const R=new THREE.WebGLRenderer({canvas:c,preserveDrawingBuffer:true});R.setSize(1440,900);R.autoClear=false;const s=new THREE.Scene(),cam=new THREE.Camera(),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2));s.add(q);q.frustumCulled=false;const T=+(new URLSearchParams(location.search).get('t')||7),G=await glyphs(THREE);
+const L=[...Object.keys(FEEDS).filter(k=>k!='ident').map(k=>[k,0]),['corridor',.45],['corridor',1],['ident',0],['ident',4],['ident',5],['ident',6],['ident',1],['ident',2]];
+L.forEach(([k,g],i)=>{q.material=new THREE.ShaderMaterial({vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:frag(k),uniforms:{uT:{value:T},uGo:{value:g},uK:{value:0},uS:{value:g||0},uA:{value:0},uH:{value:3.2},uGl:{value:G},uLt:{value:g>=5?g-1:g==4?3:g}}});R.setViewport((i%5)*288,900-216*(1+(i/5|0)),286,214);R.render(s,cam);});
+document.documentElement.setAttribute('data-ready','');</script>
