@@ -150,7 +150,7 @@ void main(){vec2 uv=u,asp=vec2(res.y/res.x,1.);if(rip>0.){vec2 c=(u-.5)/asp;floa
  for(int i=1;i<34;i++){float f=sqrt(float(i)/34.);a+=2.39996;vec2 o=vec2(cos(a),sin(a))*f*R/res;float c=coc(Z(uv+o));float k=c>c0?min(abs(c),abs(c0)*1.2+.02):abs(c);float q=smoothstep(f-.08,f+.08,k);vec3 x=textureLod(t,uv+o,k*1.6).rgb;float l=1.+min(dot(x,vec3(.3)),6.)*.5*k;s+=x*q*l;w+=q*l;}s/=w;
  vec3 b=vec3(0.);for(int i=3;i<8;i++){float L=float(i);vec2 px=exp2(L)/res*.5;b+=(textureLod(t,uv+px*vec2(1.,.4),L).rgb+textureLod(t,uv+px*vec2(-.4,1.),L).rgb+textureLod(t,uv+px*vec2(-1.,-.4),L).rgb+textureLod(t,uv+px*vec2(.4,-1.),L).rgb)*.25;}s=mix(s,b/5.,.13);
  s=mix(s,vec3(.82,.9,1.),white);vec2 v=(u-.5);s*=1.-dot(v,v)*.72;s=aces(s*1.12);s=mix(vec3(dot(s,vec3(.3,.6,.1))),s,1.1);s=mix(s,s*s*(3.-2.*s),.28);s+=vec3(.0,.006,.02)*(1.-s)*(1.-dawn);s=pow(s,vec3(1./2.2));s+=(h(gl_FragCoord.xy+fract(uT)*91.)-.5)*.022;gl_FragColor=vec4(s,1.);}` });
-const PR = R.getPixelRatio();
+let PR = R.getPixelRatio(), slow = 0;
 const size = () => { const w = innerWidth, hh = Math.max(innerHeight, R.domElement.clientHeight || 0); R.setSize(w, hh, false); const W = Math.round(w * PR), H = Math.round(hh * PR); rtA.setSize(W, H); rtB.setSize(W, H); cam.aspect = w / hh; post.uniforms.res.value.set(W, H); globes.forEach(g => g.glass.material.uniforms.res.value.set(W, H)); }; size(); addEventListener('resize', size);
 globes.forEach(g => { const u = g.glass.material.uniforms; u.t.value = rtA.texture; u.z.value = rtA.depthTexture; });
 
@@ -170,6 +170,7 @@ const moon = [['#a8c4ff', 3.0, [-.6, .75, -.35]], ['#9fd8e6', 1.0, [.3, 1, .25]]
 for (const g of globes) { g.jolt = .35; for (let i = 0; i < 260; i++) step(g, i / 30, 1 / 30, 0); }
 lap('sim');
 loop((t, dt) => {
+  slow = slow + (dt - slow) * .04; if (frame > 70 && slow > 1 / 46 && PR > .8) { PR = Math.max(.8, PR * .84); R.setPixelRatio(PR); size(); slow = 1 / 60; }
   shared.uT.value = reduced ? 4 : t; const p = scroll.p, c = sample(p); pos.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]);
   inside = globes.findIndex(g => pos.distanceTo(g.w) < g.r * .985); const ig = globes[inside], sc = ig ? ig.r / RAD * 1.1 : .35; const dist = pos.distanceTo(look);
   if (!reduced) { tmp.copy(look).sub(pos).normalize(); const rx = -tmp.z, rz = tmp.x; const ax = pointer.sx * .55 * (dist * .12) + Math.sin(t * .31) * dist * .006, ay = pointer.sy * .4 * (dist * .1) + Math.sin(t * .43) * dist * .005; pos.x += rx * ax; pos.z += rz * ax; pos.y += ay; }

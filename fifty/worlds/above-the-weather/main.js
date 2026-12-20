@@ -7,10 +7,10 @@ import { hash, noise } from '/shared/glsl.js';
 await Promise.all(['40px "Young Serif"', '400 40px Kalam', '700 40px Kalam'].map(f => document.fonts.load(f)));
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, TAU = PI * 2, R = rng(3), mob = () => innerWidth / innerHeight < .8, K = 'Kalam, cursive', Y = '"Young Serif", serif';
 const r = new THREE.WebGLRenderer({ antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.setPixelRatio(1); document.body.prepend(r.domElement); r.domElement.setAttribute('aria-hidden', 'true');
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .1, 600), air = new Air(r, { scale: coarse ? .42 : .46, steps: 72 }), S = air.S, A = air.u;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .1, 600), air = new Air(r, { scale: coarse ? .42 : .46, steps: 62 }), S = air.S, A = air.u;
 
 /* ---------- name, written in cloud ---------- */
-A.word.value = print(1024, 290, (g, w, hh) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, hh); g.filter = 'blur(6px)'; g.fillStyle = g.strokeStyle = '#fff'; g.font = `212px ${Y}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 9; g.fillText('Jerry Zhu', w / 2, 200); g.strokeText('Jerry Zhu', w / 2, 200); }, { data: true });
+A.word.value = print(1024, 290, (g, w, hh) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, hh); g.filter = 'blur(6px)'; g.fillStyle = g.strokeStyle = '#fff'; g.font = `212px ${Y}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.fillText('Jerry Zhu', w / 2, 200); g.strokeText('Jerry Zhu', w / 2, 200); }, { data: true });
 
 /* ---------- light ---------- */
 const sun = new THREE.DirectionalLight(0xffffff, 1), hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1), pen = new THREE.PointLight(0xffffff, 0, 30, 1.2); scene.add(sun, sun.target, hemi, pen);
