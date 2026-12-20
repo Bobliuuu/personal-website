@@ -21,7 +21,7 @@ function plant() { const L = [[cyl(.15, .11, .24, 20), M([0, .12, 0]), .55, 25],
 function house() { const L = [], w = (x, z, a, b) => L.push([box(a, 1, b), M([x, .5, z]), 1, 24]); w(0, -2, 6, .16); w(0, 2, 6, .16); w(-3, 0, .16, 4); w(3, 0, .16, 4); w(-.8, -.9, .14, 2.2); w(1.1, .7, .14, 2.6); w(-1.9, .2, 2.2, .14); w(2, -.6, 1.9, .14); w(.1, .4, 1.8, .14); for (const x of [-2, -.2, 1.8]) L.push([box(.9, .4, .2), M([x, .62, 2]), .35, 25]); return bake(L); }
 function cone() { return bake([[cyl(.02, .12, .3, 18), M([0, .17, 0]), 1, 25, 1], [box(.3, .025, .3), M([0, .012, 0]), 1, 26, 1], [cyl(.06, .085, .07, 18), M([0, .2, 0]), 1, 27]]); }
 function blob(seed) { const r = rng(seed), L = []; for (let i = 0; i < 7; i++) L.push([sph(.2 + r() * .22, 12, 9), M([(r() - .5) * .9, .12 + r() * .34, (r() - .5) * .5]), 1, 28]); return bake(L); }
-function clod() { return bake([[new THREE.IcosahedronGeometry(.02, 0), M([0, 0, 0], [0, 0, 0], [1.2, .8, 1]), .08, 29]]); }
+function clod() { return bake([[new THREE.IcosahedronGeometry(.0105, 0), M([0, 0, 0], [0, 0, 0], [1.2, .8, 1]), .08, 29]]); }
 function ring() { return bake([[tor(1, .012, 6, 72), M([0, 0, 0], [Math.PI / 2, 0, 0]), .05, 26]]); }
 function plane(w = 1, h = 1, tone = 1, id = 25, gold = 0) { return bake([[new THREE.PlaneGeometry(w, h), null, tone, id, gold]]); }
 function ground() { const g = new THREE.PlaneGeometry(240, 240, 1, 1); return bake([[g, M([0, 0, 0], [-Math.PI / 2, 0, 0]), .85, 20]]); }

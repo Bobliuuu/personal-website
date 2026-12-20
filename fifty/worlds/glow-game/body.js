@@ -46,7 +46,7 @@ function field(x0, y, z, kit) {
     // loose jersey and shorts, real hems with an edge
     const fold = Math.sin(y * 46 + x0 * 22 + Math.sin(z * 30) * 1.4) * .004 + Math.sin(x0 * 60 - y * 18) * .003;
     let j = ell(x, y, z, 0, .3, 0, .19, .27, .137); j = smin(j, cone(x, y, z, [0, .46, -.012, .1], [.16, .472, -.012, .086]), .05); j = smin(j, cone(x, y, z, [0, .12, 0, .155], [0, -.1, 0, .175]), .06);
-    j = Math.max(j * .9, Math.abs(z) - .15); j = smin(j, cone(x, y, z, [.18, .472, -.01, .086], [.37, .466, -.01, .078]), .04); j += fold;
+    j = Math.max(j * .9, Math.abs(z) - .15); j = smin(j, cone(x, y, z, [.17, .462, -.01, .076], [.37, .458, -.01, .071]), .05); j += fold;
     j = Math.max(j, -(y + .11 + Math.sin(x0 * 30) * .006), x - .375); j = Math.max(j, -(cone(x, y, z, [0, .54, .02, .06], [0, .7, .06, .1])));
     let h = cone(x, y, z, [.085, -.05, 0, .125], [.115, -.4, .012, .105]); h = smin(h, ell(x, y, z, 0, -.03, 0, .185, .12, .135), .04); h += fold * .9; h = Math.max(h, -(y + .41 + Math.sin(z * 40) * .006)); 
     d = Math.min(d, j, h);

@@ -8,7 +8,7 @@ export class Piece {
   constructor(x, y, seed = 1) { this.x = x; this.y = y; this.d = []; this.r = rng(seed); this.z = .02; this.felt = []; }
   // one stitch: kind 0 rayon, 1 chenille, 2 cotton, 3 metallic
   st(x0, y0, x1, y1, c, w = .062, o = {}) { const k = rgb(c), j = 1 + (this.r() - .5) * (o.vary ?? .13); this.d.push(x0 + this.x, y0 + this.y, x1 + this.x, y1 + this.y, k[0] * j, k[1] * j, k[2] * j, w, o.z ?? this.z, o.h ?? .035, o.kind ?? 0, this.r()); }
-  up(n = 1) { this.z += .016 * n; return this; }
+  up(n = 1) { this.z += .05 * n; return this; }
   // scan a drawn shape; short spans become satin, long ones tatami
   fill(box, draw, c, o = {}) {
     const [x0, y0, x1, y1] = box, W = Math.ceil((x1 - x0) * RES) + 4, H = Math.ceil((y1 - y0) * RES) + 4; cv ??= document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', { willReadFrequently: true }); g.setTransform(RES, 0, 0, -RES, 2 - x0 * RES, 2 + y1 * RES); g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = g.lineCap = 'round'; draw(g); const D = g.getImageData(0, 0, W, H).data;

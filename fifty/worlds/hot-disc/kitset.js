@@ -22,3 +22,19 @@ export class Set_ {
   done() { for (const { mat, o, l } of this.b.values()) { const m = new THREE.Mesh(l.length > 1 ? mergeGeometries(l) : l[0], mat); m.castShadow = !o.noShadow && !mat.transparent; m.receiveShadow = true; this.g.add(m); } this.b.clear(); return this; }
 }
 export const mergeG = l => mergeGeometries(l.map(strip));
+
+/** Leaves without leaves: a smooth volume whose edge and light are broken up by noise at leaf size. */
+export const leafy = (color, k = 6, o = {}) => { const m = new THREE.MeshStandardMaterial({ color, roughness: .95, ...o }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLf;').replace('#include <project_vertex>', `#include <project_vertex>
+{vec4 q=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+q=instanceMatrix*q;
+#endif
+vLf=(modelMatrix*q).xyz;}`); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vLf;float lh(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float ln(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(lh(i),lh(i+vec3(1,0,0)),f.x),mix(lh(i+vec3(0,1,0)),lh(i+vec3(1,1,0)),f.x),f.y),mix(mix(lh(i+vec3(0,0,1)),lh(i+vec3(1,0,1)),f.x),mix(lh(i+vec3(0,1,1)),lh(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+  .replace('#include <color_fragment>', `#include <color_fragment>
+vec3 lq=vLf*${k.toFixed(2)};float la=ln(lq),lb=ln(lq*2.6+4.),lc=la*.5+lb*.5;diffuseColor.rgb*=.35+1.25*lc*lc*1.6;`)
+  .replace('#include <normal_fragment_maps>', `{float rim=dot(normal,normalize(vViewPosition));if(rim<.62*smoothstep(.25,.75,lc))discard;normal=normalize(normal+(vec3(ln(lq*1.7),ln(lq*1.7+9.),ln(lq*1.7+21.))-.5)*1.9);}`)
+  .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS>0
+{vec3 vd=normalize(vViewPosition);float t=pow(max(dot(-vd,directionalLights[0].direction),0.),3.),e=1.-max(dot(normalize(vNormal),vd),0.);reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*t*e*e*.5;}
+#endif`); }; return m; };

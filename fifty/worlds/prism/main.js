@@ -7,7 +7,7 @@ await Promise.all(['300 40px Spectral', '200 40px Spectral', 'italic 300 40px Sp
 const $ = s => document.querySelector(s), m = $('#m'), port = () => innerWidth / innerHeight < .8; let P = port(); const T = Math.PI / 180;
 const E = (c, t) => K.experience.find(e => e.company === c && (!t || e.title === t)), F = t => K.featured.find(f => f.title === t), Aw = t => K.awards.find(a => a.title === t || a.issuer === t);
 /* chapters on the scroll: [arrive, leave] */
-const CH = [[0, .055], [.105, .165], [.215, .31], [.345, .385], [.405, .445], [.465, .505], [.525, .565], [.585, .625], [.665, .745], [.785, .84], [.875, .905], [.955, 1]], at = (i, d = 0) => CH[i][0] - .018 + d, till = i => CH[i][1] + .018;
+const CH = [[0, .06], [.096, .172], [.206, .32], [.341, .387], [.404, .446], [.464, .506], [.524, .566], [.584, .634], [.655, .755], [.776, .846], [.870, .912], [.945, 1]], at = (i, d = 0) => CH[i][0] - .010 + d, till = i => CH[i][1] + .010;
 const chap = p => { for (let i = 0; i < CH.length - 1; i++) { if (p <= CH[i][1]) return i; if (p < CH[i + 1][0]) return i + smooth(CH[i][1], CH[i + 1][0], p); } return CH.length - 1; };
 /* ---------- words ---------- */
 const el = (cls, a, b, ...k) => m.appendChild(h('section.b' + cls, { 'data-a': a, 'data-b': b }, ...k)), p_ = (t, c = '') => h('p' + c, t);

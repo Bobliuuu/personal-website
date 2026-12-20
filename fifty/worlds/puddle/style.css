@@ -5,9 +5,9 @@ html{background:#0b0d12;color:#efece0;font-family:"Overpass",sans-serif;font-wei
 #story{position:fixed;inset:0;pointer-events:none;perspective:900px;overflow:hidden}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 /* painted on the road, so it lies on the road */
-.p{position:absolute;width:min(38vw,580px);bottom:5.5vh;font-size:clamp(16px,1.32vw,21px);line-height:1.36;visibility:hidden;opacity:0;transform:rotateX(24deg);transform-origin:50% 100%;-webkit-mask:var(--wear);mask:var(--wear);-webkit-mask-size:700px;mask-size:700px}
-.p.r{right:4.5vw}.p.l{left:5vw;bottom:11vh}.p h2{font-weight:900;font-size:clamp(29px,3.2vw,54px);line-height:1;letter-spacing:-.02em;margin-bottom:.28em}.p .y{color:#f7c53b}.p p+p{margin-top:.5em}
-.p.c{left:50%;margin-left:-340px;width:680px;text-align:center;bottom:5vh}
+.p{position:absolute;width:min(38vw,580px);bottom:5.5vh;font-size:clamp(16px,1.32vw,21px);line-height:1.36;visibility:hidden;opacity:0;transform:rotateX(15deg);transform-origin:50% 100%;-webkit-mask:var(--wear);mask:var(--wear);-webkit-mask-size:700px;mask-size:700px}
+.p.r{right:4.5vw}.p.l{left:5vw;bottom:8vh}.p h2{font-weight:900;font-size:clamp(29px,3.2vw,54px);line-height:1;letter-spacing:-.02em;margin-bottom:.28em}.p .y{color:#f7c53b}.p p+p{margin-top:.5em}
+.p.c{left:50%;margin-left:-340px;width:680px;text-align:center;bottom:4.5vh;font-size:clamp(17px,1.45vw,23px);word-spacing:.1em}
 a{color:inherit;pointer-events:auto;text-decoration-thickness:2px;text-underline-offset:.18em}a:hover{color:#f7c53b}a:focus-visible{outline:3px solid #f7c53b;outline-offset:4px}
 /* one parking bay per project */
 .bay{position:absolute;left:0;top:0;width:300px;transform-origin:0 0;visibility:hidden;font-size:19.5px;line-height:1.28;-webkit-mask:var(--wear);mask:var(--wear);-webkit-mask-size:700px;mask-size:700px}.bay a{display:block;font-weight:900;font-size:35px;line-height:1;letter-spacing:-.02em;text-decoration:none;margin-bottom:.28em;color:#f7c53b}.bay a:hover{color:#fff}

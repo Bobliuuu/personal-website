@@ -113,7 +113,7 @@ const mo = new THREE.WebGLRenderTarget(2048, 2048, { type: THREE.UnsignedByteTyp
 function moon() { const c = new THREE.OrthographicCamera(-13, 13, 12, -12, 1, 70); c.position.set(2, 2.5, 0).addScaledVector(U.uMd.value, -34); c.lookAt(2, 2.5, 0); c.updateMatrixWorld(); U.uMoM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); const hid = [front, ...dolls.map(d => d.m), disc, can]; hid.forEach(m => m.visible = false); const keep = new Map(); scene.traverse(m => { if (m.isMesh) { keep.set(m, m.material); if (m.material !== solid) { m.visible = false; hid.push(m); } else m.material = distMat; } }); R.setRenderTarget(mo); R.clear(); R.render(scene, c); keep.forEach((v, m) => m.material = v); hid.forEach(m => m.visible = true); R.setRenderTarget(null); }
 
 // ---------------- camera ----------------
-const lv = U.uLv.value, off = U.uOff.value, user = new Array(12).fill(null); let W, H, port;
+const lv = U.uLv.value, off = U.uOff.value, user = new Array(12).fill(null); let W, H, port, Q = 1, slow = 0, seen = 0;
 function size() { W = innerWidth; H = innerHeight; port = W < 761 && H > W; const q = dpr(1.5) * Q; R.setPixelRatio(1); R.setSize(Math.round(W * q), Math.round(H * q), false); post.size(Math.round(W * q), Math.round(H * q)); cam.aspect = W / H; scroll.k = 6; } addEventListener('resize', size); size();
 main.style.height = `${N * 100 * .88}vh`; document.querySelectorAll('section').forEach(s => s.style.height = `${100 * .88 * N / N}vh`);
 const V3 = (...a) => new THREE.Vector3(...a);

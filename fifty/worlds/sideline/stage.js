@@ -19,7 +19,7 @@ export async function load(url) {
 // ---------------------------------------------------------------- clay
 const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); blank.needsUpdate = true;
 /** Anything sculpted by hand. pal: colours by slot, rough: roughness by slot (or one number), plain: geometry has no aI attribute */
-export function clay(pal, { rough = .78, bump = 1, print, plain, map, side, rim = 1, box = [-.160, .985, .290, .31] } = {}) {
+export function clay(pal, { rough = .78, bump = 1, print, plain, map, side, rim = 1, box = [-.188, .985, .290, .31] } = {}) {
   const P = Array.from({ length: 13 }, (_, i) => C3(pal[i] ?? pal[pal.length - 1])), Rr = Array.from({ length: 13 }, (_, i) => Array.isArray(rough) ? rough[i] ?? .78 : rough), m = new THREE.MeshStandardMaterial({ roughness: .78, map: map || null, side: side ?? THREE.FrontSide, transparent: false, alphaTest: map && !plain ? 0 : 0 });
   m.userData.u = { uPal: { value: P }, uR: { value: Rr }, uB: { value: bump }, uPrint: { value: print || blank }, uPb: { value: new THREE.Vector4(...box) }, uRim: { value: rim } };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, m.userData.u, G); s.vertexShader = (plain ? '' : 'attribute vec2 aI;\n') + 'varying vec2 vI;varying vec3 vO,vON;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nvO=position;vON=normal;vI=${plain ? 'vec2(1.,0.)' : 'aI'};`);
@@ -62,7 +62,7 @@ vec3 c=mix(ba*mix(vec3(1.),uTint,uClr)*.86,bw*tw*1.15+uTint*uSc*(sun*.26+cst*.20
 float F=.04+.96*pow(1.-nv,4.);c=mix(c,skyc(reflect(Vd,N),1.)*1.05,F*.72);c*=mix(1.,.30,pow(1.-nv,2.4)*(1.-F*.6));float hl=smoothstep(.050,.0,abs(dot(N,normalize(cross(Vd,vec3(0.,1.,0.))))+.62))*smoothstep(0.,.02,vO.y);c=mix(c,vec3(1.1)*uHor,hl*.55);vec3 h=normalize(uSd-Vd);c+=uSc*pow(max(dot(N,h),0.),420.)*5.;gl_FragColor=vec4(c,1.);}`.replace('${noise}', '').replace(/saturate/g, 'clamp01') }); m.fragmentShader = m.fragmentShader.replace('void main(){vec3 N', 'float clamp01(float x){return clamp(x,0.,1.);}\nvoid main(){vec3 N'); return m; };
 
 // ---------------------------------------------------------------- grass
-const GP = `uniform sampler2D uMask;uniform vec4 uMr;float lines(vec2 w){float a=smoothstep(.062,.045,abs(w.y+2.55));a=max(a,smoothstep(.062,.045,abs(w.x-11.55))*step(w.y,-2.55));return a;}vec4 mk(vec2 w){vec4 m=texture2D(uMask,(w-uMr.xy)/uMr.zw);float e=vnoise(w*34.);m.g=max(m.g,lines(w+(vnoise(w*60.)-.5)*.03));m.g*=smoothstep(.10,.42,e+m.g*.28);return m;}`;
+const GP = `uniform sampler2D uMask;uniform vec4 uMr;float lines(vec2 w){float a=smoothstep(.062,.045,abs(w.y+2.55))*step(w.x,57.);a=max(a,smoothstep(.062,.045,abs(w.x-11.55))*step(w.y,-2.55));return a;}vec4 mk(vec2 w){vec4 m=texture2D(uMask,(w-uMr.xy)/uMr.zw);float e=vnoise(w*34.);m.g=max(m.g,lines(w+(vnoise(w*60.)-.5)*.03));m.g*=smoothstep(.10,.42,e+m.g*.28);return m;}`;
 const GC = `vec3 turf(vec2 w,float r){float a=fbm(w*.55),b=vnoise(w*3.1);vec3 c=mix(vec3(.034,.105,.018),vec3(.105,.205,.028),a*.8+b*.35);c=mix(c,vec3(.22,.22,.055),smoothstep(.70,.97,r)*.7);c*=1.+.14*sign(sin(w.x*.5236))*step(w.y,-2.55);return c;}`;
 export function meadow(mask, rect, small) {
   const U = { uMask: { value: mask }, uMr: { value: new THREE.Vector4(...rect) } }, g = new THREE.Group(); g.U = U; const mats = [];

@@ -3,7 +3,7 @@ import { rng } from '/shared/kit.js';
 export const CH = [[38, 45, 50, 54, 57, 62, 64, 66, 69, 74, 78, 81], [35, 42, 47, 54, 57, 62, 62, 66, 69, 71, 74, 78], [31, 43, 50, 54, 59, 62, 62, 66, 69, 71, 78, 81], [33, 45, 52, 57, 61, 64, 64, 69, 71, 73, 76, 81], [40, 47, 52, 55, 59, 62, 62, 66, 71, 71, 74, 79], [42, 49, 54, 57, 61, 64, 64, 69, 73, 73, 76, 81], [31, 43, 50, 55, 59, 62, 62, 67, 71, 74, 79, 83], [38, 50, 57, 62, 66, 69, 66, 69, 74, 78, 81, 86]];
 export const BAR = 3.7, VOW = { oo: [.30, .62, [320, 800, 2300]], oh: [.62, .78, [480, 880, 2500]], ah: [1, 1.0, [760, 1180, 2650]], eh: [.62, 1.22, [540, 1800, 2550]], mm: [.0, 1, [250, 950, 2100]] }, SEQ = ['oo', 'oh', 'ah', 'ah', 'oh', 'eh', 'ah', 'mm'];
 /** where the music is, with or without sound: open/wide for a singer */
-export const score = (t, i) => { const lag = (i % 3) * .05 + Math.floor(i / 3) * .035, u = Math.max(0, t - lag), n = Math.floor(u / BAR), f = u / BAR - n, v = VOW[SEQ[n % 8]], env = Math.min(1, f * 7) * Math.min(1, (1 - f) * 9); return { n: n % 8, open: v[0] * env * (.88 + .12 * Math.sin(t * 33 + i)), wide: v[1], env }; };
+export const score = (t, i) => { const lag = (i % 3) * .05 + Math.floor(i / 3) * .035, u = Math.max(0, t - lag), n = Math.floor(u / BAR), f = u / BAR - n, v = VOW[SEQ[n % 8]], env = Math.min(1, f * 7) * Math.min(1, (1 - f) * 9); return { n: n % 8, open: (.16 + v[0] * .9) * env * (.88 + .12 * Math.sin(t * 33 + i)), wide: v[1], env }; };
 const SOLO = [[74, 78, 81, 78], [78, 74, 71, 74], [74, 71, 78, 74], [73, 76, 81, 76], [79, 78, 74, 71], [73, 76, 73, 69], [74, 79, 83, 79], [78, 81, 86, 81]];
 export class Choir {
   constructor(ctx) {

@@ -138,8 +138,8 @@ let volRT; st.onsize = () => { volRT?.dispose(); volRT = new THREE.WebGLRenderTa
 /* ======= words ======= */
 const job = c => C.experience.find(e => e.company.startsWith(c)), J = [['StackAdapt', 'StackAdapt', [0, 1, 3]], ['Super.com', 'Super.com', [0, 1, 2]], ['Aview', 'Aview', [0, 1, 3]], ['OPENLANE', 'OPENLANE', [2, 1, 0]], ['Aviato', 'Aviato', [0, 1, 2]], ['FruitPunch', 'FruitPunch AI', [0, 1]]], m = document.getElementById('m'), S = [];
 const sec = (a, b, cls, ...kids) => { const e = h('section.s' + cls, ...kids); m.append(e); S.push({ a, b, e }); return e; };
-sec(-1, .075, '.one', h('div.t', h('p.sub', { style: 'margin:0;font-size:25px' }, 'Software engineer. Data, infrastructure and machine learning, mostly in daylight.')));
-sec(.1, .165, '.one', h('div', h('p', C.profile.bio[2] + ' There is a pane for each of them up there, and one for the coffee.')));
+sec(-1, .075, '.one', h('div.t', h('p.sub', { style: 'margin:0;font-size:25px' }, 'Software engineer. Data, infrastructure and machine learning, shown here in daylight.')));
+sec(.1, .165, '.one', h('div', h('p', C.profile.bio[2] + ' There is a pane for each of them up there.')));
 const W0 = .185, WD = .068; J.forEach(([c, n, pk], i) => { const e = job(c), pts2 = pk.map(q => e.points[q]).filter(Boolean); sec(W0 + i * WD, W0 + (i + 1) * WD - .012, i % 2 ? '.r' : '', h('h2.t', n, h('small', `${e.title}, ${e.date.join(' to ')}`)), h('ul', ...pts2.map(p => h('li', p)))); });
 sec(.6, .64, '.one', h('div', h('p', { style: 'font-size:24px' }, 'Mind the floor. The side projects are buried in it.')));
 sec(.755, .835, '', h('h2.t', 'The north side', h('small', 'for everything that is not work')), h('p', `${C.awards[0].title}, ${C.awards[0].issuer}. UW Acapella, UW Hip Hop and Breakers, first clarinet in the Ontario Provincial Honor Band, a garden, and more hackathons than is sensible: co-founder of Hackathons Canada, 2M+ monthly views.`));
