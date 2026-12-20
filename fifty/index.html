@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fifty Worlds for Jerry Zhu</title>
+<title>Sixty Worlds for Jerry Zhu</title>
 <link rel="stylesheet" href="/fonts/bricolage-grotesque/font.css">
 <style>
 :root{--bg:#191a17;--fg:#f4f1e8;--dim:#aaa89c;--star:#ffc83d;--cols:5}
@@ -28,7 +28,7 @@ footer{padding:2.4rem clamp(16px,2.4vw,36px) 4rem;color:var(--dim)}kbd{font:inhe
 </style>
 </head>
 <body>
-<header><h1>Fifty Worlds</h1><p class="say"><b>Fifty ways to meet Jerry Zhu.</b> Hover for a trailer, click to walk in, then scroll. Star the ones you might keep.</p></header>
+<header><h1>Sixty Worlds</h1><p class="say"><b>Sixty ways to meet Jerry Zhu.</b> Hover for a trailer, click to walk in, then scroll. Star the ones you might keep.</p></header>
 <nav aria-label="Filter"></nav>
 <main><ul id="wall"></ul><p id="none" hidden>Nothing starred yet. Hover a world and press the star, or hit S.</p></main>
 <footer><span class="k"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move, <kbd>Enter</kbd> walk in, <kbd>S</kbd> star. Inside a world, <kbd>[</kbd> and <kbd>]</kbd> go to its neighbours and <kbd>Esc</kbd> comes back here.</span></footer>
@@ -36,7 +36,7 @@ footer{padding:2.4rem clamp(16px,2.4vw,36px) 4rem;color:var(--dim)}kbd{font:inhe
 import { worlds } from '/worlds.js';
 const $ = s => document.querySelector(s), wall = $('#wall'), nav = $('nav'), KEY = 'fifty-stars', load = () => new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
 let stars = load(), mood = 'all', cur = null; const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const moods = [['all', 'All fifty'], ['calm', 'Calm'], ['sport', 'Sport'], ['miniature', 'Miniature'], ['light', 'Light and matter'], ['machine', 'Machines'], ['screen', 'Print and pixel'], ['journey', 'Journeys'], ['odd', 'Odd'], ['stars', 'Starred']];
+const moods = [['all', 'All sixty'], ['calm', 'Calm'], ['sport', 'Sport'], ['miniature', 'Miniature'], ['light', 'Light and matter'], ['machine', 'Machines'], ['screen', 'Print and pixel'], ['journey', 'Journeys'], ['odd', 'Odd'], ['stars', 'Starred']];
 for (const [k, t] of moods) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = t; if (k === 'stars') b.className = 'sp'; b.onclick = () => { mood = k; show(); }; nav.append(b); }
 const any = document.createElement('button'); any.id = 'any'; any.textContent = 'Surprise me'; any.onclick = () => { const v = items.filter(i => !i.el.hidden); location = `/worlds/${(v[Math.random() * v.length | 0] || items[0]).w.slug}/`; }; nav.append(any);
 const items = worlds.map(w => { const el = document.createElement('li'); el.id = w.slug;

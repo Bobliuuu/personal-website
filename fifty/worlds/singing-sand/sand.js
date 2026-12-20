@@ -19,7 +19,7 @@ export class Sand {
        if(init>.5){vec2 q=r.xy*2.-1.;for(int i=0;i<5;i++){if(sdf(q,s)>-.01)q=hash22(q*517.+float(i)*9.+vec2(ip))*2.-1.;}o=vec4(q,0,0);return;}
        vec2 p=P.xy;float A=uAmp[s],u=fld(p,s);float e=.0075;vec2 g=vec2(fld(p+vec2(e,0),s)-fld(p-vec2(e,0),s),fld(p+vec2(0,e),s)-fld(p-vec2(0,e),s))/(2.*e);
        float k=A*u;float a=r.x*6.2832;vec2 j=vec2(cos(a),sin(a))*sqrt(r.y);float go=step(r.z,clamp(k*3.,0.,1.));
-       p+=j*k*go*.052*sqrt(dt*60.);p-=g*u*A*go*dt*.11;p+=j*gust*.03;
+       p+=j*k*go*.052*sqrt(dt*60.);p-=g*u*A*go*dt*.11;if(uLay[s]<0&&u>.12)p-=g/(length(g)+1e-4)*A*dt*(.16+.42*r2.y)*smoothstep(.12,.6,u);p+=j*gust*.03;
        float D=texture(uD,tuv(p,s)).x;float q=3./float(${DN});vec2 gd=vec2(texture(uD,tuv(p+vec2(q,0),s)).x-texture(uD,tuv(p-vec2(q,0),s)).x,texture(uD,tuv(p+vec2(0,q),s)).x-texture(uD,tuv(p-vec2(0,q),s)).x);
        float cap=uN==1?2.6:1.6;p-=gd*step(cap,D)*(.10+.9*r2.x)*.00055*min(1.,A*2.+gust);
        vec2 tv=p-touch.xy;float tl=length(tv);p+=normalize(tv+1e-4)*touch.z*smoothstep(.22,0.,tl)*.03*r2.y;

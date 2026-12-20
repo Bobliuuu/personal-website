@@ -68,7 +68,7 @@ void main(){vec4 q=iP*vec4(v*2.-1.,1.,1.);vec3 d=normalize((iV*vec4(normalize(q.
  gl_FragDepth=clamp(dep,0.,.99999);o=vec4(c,1.);}` })); room.frustumCulled = false; room.renderOrder = -1; scene.add(room);
 // ------------ camera ------------
 let W, H, port, Q = 1, slow = 0, seen = 0; function size() { W = innerWidth; H = innerHeight; port = W < 761 && H > W; const q = dpr(1.4) * Q; R.setPixelRatio(1); R.setSize(Math.round(W * q), Math.round(H * q), false); post.size(Math.round(W * q), Math.round(H * q)); cam.aspect = W / H; E.uPx.value = Math.round(H * q); scroll.k = 5; } addEventListener('resize', size); size();
-const spec = (s, k) => { let [az, el, d, sx, sy, ty] = s.cam; if (port) { sx = 0; sy = s.id === 'hero' ? .20 : .50; d *= s.id === 'hero' ? 2.65 : ({ 1: 1.75, 2: 1.75, 4: 1.75, 7: 1.85, 9: 1.6, 3: 1.85, 8: 1.85, 5: 2.1, 6: 2 }[s.f] || 1.6); if (s.id === 'hero') ty = 2.4; } return [az + k * .5, el + (k < 0 ? 0 : k * .06), d * (1 - k * .08), sx, sy, ty]; };
+const spec = (s, k) => { let [az, el, d, sx, sy, ty] = s.cam; if (port) { sx = 0; sy = s.id === 'hero' ? .20 : s.f === 6 ? .62 : s.f === 4 ? .56 : .50; d *= s.id === 'hero' ? 2.65 : ({ 1: 1.75, 2: 1.75, 4: 1.75, 7: 1.85, 9: 1.6, 3: 1.85, 8: 1.85, 5: 2.1, 6: 2 }[s.f] || 1.6); if (s.id === 'hero') ty = 2.4; } return [az + k * .5, el + (k < 0 ? 0 : k * .06), d * (1 - k * .08), sx, sy, ty]; };
 const T = new THREE.Vector3(), c1 = new THREE.Color(), c2 = new THREE.Color(), ray = new THREE.Raycaster(), prevHit = new THREE.Vector3(), hit = new THREE.Vector3(); let clock = 0, first = true, wind = 0, rd = false; const wv = new THREE.Vector3();
 const mixc = (o, a, b, e, g = 1) => o.copy(c1.set(a)).lerp(c2.set(b), e).multiplyScalar(g);
 loop((t, dt) => {

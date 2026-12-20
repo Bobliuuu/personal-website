@@ -13,4 +13,4 @@ http.createServer((req, res) => {
     if (m) { const a = +m[1], b = m[2] ? Math.min(+m[2], st.size - 1) : st.size - 1; res.writeHead(206, { ...head, 'content-range': `bytes ${a}-${b}/${st.size}`, 'content-length': b - a + 1 }); return fs.createReadStream(p, { start: a, end: b }).pipe(res); }
     res.writeHead(200, { ...head, 'content-length': st.size }); fs.createReadStream(p).pipe(res);
   } catch { res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found'); }
-}).listen(port, '127.0.0.1', () => console.log(`Fifty Worlds -> http://localhost:${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`Sixty Worlds -> http://localhost:${port}`));

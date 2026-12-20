@@ -1,6 +1,6 @@
-# Fifty Worlds: maker's brief
+# Sixty Worlds: maker's brief
 
-We are making 50 wildly different personal sites for one person, Jerry Zhu. A visitor should say "how was this even made?" at each one. You own a few of them. Treat each as a festival piece with its own director, not as a theme.
+We are making 60 wildly different personal sites for one person, Jerry Zhu. A visitor should say "how was this even made?" at each one. You own a few of them. Treat each as a festival piece with its own director, not as a theme.
 
 ## The bar
 - **First second**: the opening frame, before any scroll, is poster-worthy. Squint at the screenshot: strong focal point, deliberate light, real depth (foreground / subject / background), a controlled palette. If it looks like a three.js tutorial (floating primitives, default materials, purple gradient, starfield with bloom), start the look over.
@@ -32,7 +32,9 @@ Cream + serif + terracotta; near-black + one neon accent by default; glassmorphi
 
 ## How to work
 The server is already running at http://localhost:5050 (do not start or stop it). From `fifty/`:
-- `node tools/shot.mjs <slug>` walks the page, prints console errors, fps and overflow, and builds one contact sheet `.shots/<slug>/sheet.jpg` (read that first), with full frames next to it. `--at 0.3,0.34` for details, `--mobile` for phone, `--settle ms`, `--clicks "sel"`, `--eval "js"`. Captures share 3 slots machine-wide, so a short wait is normal.
-- Write down the scene list and palette for a world before coding it (in your head is fine), then build the whole thing, then LOOK. Judge the sheet as a hostile art director would: name the three weakest things, fix them, look again. Expect 4 to 8 rounds per world. Open full-size frames, not only the sheet. Finish one world fully before the next.
+- **No browser ever runs on this laptop.** The owner needs its GPU memory. `node tools/shot.mjs <slug>` sends the world to a Mac mini, captures it there and brings the pictures back: it prints console errors, fps and overflow, and builds one contact sheet `.shots/<slug>/sheet.jpg` (read that first) with full frames next to it. Never launch a browser any other way, here or on a mini, and do not ssh to the minis yourself.
+- Options: `--at 0.3,0.34`, `--mobile`, `--reduced`, `--settle ms`, `--clicks "sel,0.5:0.4"` (selectors or viewport points), `--drag "x0:y0:x1:y1" --hold`, `--eval "js"`.
+- The minis are shared and skydive goes first, so a capture can wait many minutes: run it with a 600000 ms timeout, or in the background. Exit code 4 means "still queued, run it again". So make each look count: batch many fixes and several stops into one capture, read full frames carefully, and write the next world while you wait. Two captures share a GPU, so judge fps by the better of two runs.
+- Write down the scene list and palette for a world before coding it (in your head is fine), then build the whole thing, then LOOK. Judge the sheet as a hostile art director would: name the three weakest things, fix them, look again. Expect 3 to 5 rounds per world. Open full-size frames, not only the sheet. Finish one world fully before the next.
 - Done means: shot tool prints `clean` on desktop and mobile, fps about 60 at every stop, and you would put every single frame of the sheet in a portfolio.
 - Report back per world in 3 lines: the signature moment and the scroll position (0..1) with the best still for a thumbnail, the hidden interaction, and anything honestly weak or unfinished.

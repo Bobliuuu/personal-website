@@ -35,10 +35,10 @@ note('.in1.ink', .895, .938, h('h2', 'Oh. It is quiet in here.'), h('p', 'Nobody
 note('.in2.ink', .962, 1.1, h('h2', 'Messages do get out.'), h('p.mail', h('a', { href: 'mailto:' + P.email }, P.email)), h('p.links', ...links.map(l => h('a', { href: l.href, ...ext }, l.name)), h('a', { href: P.resume }, 'Résumé')));
 
 /* ---- flight plan: scroll, azimuth, inclination, distance, look offset x/y (as fraction of view), roll, fov ---- */
-const T = tall, D = T ? 1.32 : 1;
+const T = tall, D = T ? 1.32 : 1, DJOB = T ? 2.0 : 1;
 const PLAN = [
   [0, 0, 4.6, 17.5 * D, T ? 0 : .0, T ? .02 : .17, -5, 42], [.05, 4, 6, 16 * D, T ? 0 : -.06, T ? 0 : .13, -6, 42],
-  [J0, 30, 9, 15 * D, T ? 0 : -.30, T ? -.42 : .0, 7, 44], [J0 + JW, 90, -14, 16 * D, T ? 0 : .34, T ? -.42 : -.05, 12, 44], [J0 + 2 * JW, 150, 3, 13.5 * D, T ? 0 : -.36, T ? -.42 : .22, -22, 46], [J0 + 3 * JW, 210, 52, 21 * D, T ? 0 : .42, T ? -.42 : 0, 0, 44], [J0 + 4 * JW, 270, 15, 14.5 * D, T ? 0 : -.36, T ? -.42 : .12, 26, 44], [J0 + 5 * JW, 330, 27, 18 * D, T ? 0 : .42, T ? -.42 : .06, -14, 44],
+  [J0, 30, 9, 15 * DJOB, T ? 0 : -.30, T ? -.50 : .0, 7, 44], [J0 + JW, 90, -14, 16 * DJOB, T ? 0 : .34, T ? -.50 : -.05, 12, 44], [J0 + 2 * JW, 150, 3, 13.5 * DJOB, T ? 0 : -.36, T ? -.50 : .22, -22, 46], [J0 + 3 * JW, 210, 52, 21 * DJOB, T ? 0 : .42, T ? -.50 : 0, 0, 44], [J0 + 4 * JW, 270, 15, 14.5 * DJOB, T ? 0 : -.36, T ? -.50 : .12, 26, 44], [J0 + 5 * JW, 330, 27, 18 * DJOB, T ? 0 : .42, T ? -.50 : .06, -14, 44],
 ];
 const cam = { p: V3(), r: V3(), u: V3(), f: V3(), tan: .5 }, A = V3(), B = V3(), C = V3(); let boost = [0, 0];
 const ease = t => t * t * (3 - 2 * t), rad = Math.PI / 180;

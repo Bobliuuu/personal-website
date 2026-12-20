@@ -50,5 +50,15 @@ const list = [
 ['drone-show','Two Thousand Drones','A night show over a still lake, and its reflection.','odd'],
 ['museum-4026','The Jerry Wing, 4026 AD','Archaeologists two thousand years from now have some theories.','odd'],
 ['sleeping-giant','Sleeping Giant','A quiet walk over some hills. Do the hills look like they are breathing?','odd'],
+['photo-finish','Photo Finish','A sprint seen by the only camera that counts, one thin slit of time at a time.','sport'],
+['lane-four','Lane Four','Two lengths of an Olympic pool, mostly from underneath.','sport'],
+['forty-millimetres','Forty Millimetres','A table tennis rally at the scale of the ball.','sport'],
+['fall-line','Fall Line','Last racer of the day, blue shadows, and the mountain dropping away.','sport'],
+['the-boards','The Boards','Night racing on a wooden track steep enough to fall off.','sport'],
+['crux','Crux','One wall, one rope, and dawn coming up under your feet.','sport'],
+['box-box','Box Box','A two-second pit stop, taken apart bolt by bolt.','sport'],
+['the-barrel','The Barrel','Stay inside the wave for as long as it will have you.','sport'],
+['touche','Touché','Two blades, one light, and everything that happens between them.','sport'],
+['fresh-ice','Fresh Ice','The rink is empty, the machine is warm, and you get to drive.','sport'],
 ];
 export const worlds = list.map(([slug, title, line, mood], i) => ({ n: i + 1, slug, title, line, mood }));
