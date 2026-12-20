@@ -17,7 +17,7 @@ Cream + serif + terracotta; near-black + one neon accent by default; glassmorphi
 ## Facts
 - `shared/content.js` is the only source of facts. Use it by import; do not retype or invent numbers, jobs, dates, quotes, scores or stats about Jerry. Fiction belongs to the world (a train announcement), never to his record.
 - Each world must carry, readably: name and who he is; the main jobs (at least 6 of `experience`, incl. StackAdapt, Super.com, Aview, OPENLANE, Aviato) with what he did; `featured` projects and a selection of `projects`, linked; some awards/publications; the human side (ultimate, acapella, dance, gardening, clarinet); contact links and résumé. Choose and pace; do not dump everything.
-- Do not state a jersey number. 
+- His jersey number is 81. 
 - Photos `/assets/jerry-warriors.webp` (clean transparent cutout, Waterloo Warriors jersey) and `/assets/jerry.webp` are optional; most worlds are better without. If used: as is, or cropped, or as a flat print treatment (halftone, duotone). Never alter the face, body or clothes, never composite him realistically into a place.
 
 ## Contract

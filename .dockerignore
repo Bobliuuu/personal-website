@@ -19,3 +19,6 @@ k8s/secrets.yaml
 # Logs
 *.log
 logs/
+
+# Standalone static sites, not part of the Next app
+fifty/
