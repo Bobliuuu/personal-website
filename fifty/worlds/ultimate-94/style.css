@@ -1,0 +1,21 @@
+:root{--gold:#ffc41c;--ink:#0c0a14;--paper:#fff1d2}
+*{box-sizing:border-box;margin:0}html{background:#07060b;scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{height:1600vh;color:var(--paper);font:500 17px/1.5 "Chakra Petch",sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+.cap{position:absolute;opacity:0;visibility:hidden;max-width:440px;text-shadow:0 1px 12px #07060bcc,0 0 2px #07060b}
+.cap.on{visibility:visible}.cap.on a,.cap.on button{pointer-events:auto}
+.cap h1,.cap h2{font:400 1em/0.92 Bungee,sans-serif;letter-spacing:-.01em;color:#fff}
+#hero{left:6vw;top:26vh}#hero h1{font-size:clamp(58px,8.6vw,138px);color:#fff}#hero h1 span{display:block}#hero p{margin-top:22px;max-width:350px;font-size:19px;line-height:1.42}
+#coin{left:6vw;top:24vh;max-width:400px}#coin h2{font-size:clamp(34px,4.1vw,64px);margin-bottom:20px}#coin p+p{margin-top:12px}
+#pad{left:0;right:0;bottom:5vh;margin:auto;text-align:center;max-width:640px}#pad h2{font-size:clamp(26px,2.9vw,44px);margin-bottom:8px}
+#row{left:6vw;bottom:12vh;max-width:420px}#row h2{font-size:clamp(30px,3.6vw,56px);margin-bottom:10px}#row p{font-size:18px}
+#end{right:6vw;top:17vh;max-width:470px}#end h2{font-size:clamp(38px,4.7vw,76px);margin-bottom:18px}#end ul{list-style:none;padding:0;margin-top:20px;display:flex;flex-wrap:wrap;gap:6px 22px}#end .mail{display:inline-block;margin-top:16px;font:400 clamp(16px,1.55vw,23px)/1.2 Bungee,sans-serif;color:var(--gold)}
+a{color:var(--paper);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--gold)}a:hover{color:var(--gold)}a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button{font:400 14px/1 Bungee,sans-serif;color:var(--ink);background:var(--gold);border:0;border-radius:3px;padding:11px 14px 10px;cursor:pointer;box-shadow:0 4px 0 #8c4c10,0 5px 18px #0008;pointer-events:auto}button:active{transform:translateY(3px);box-shadow:0 1px 0 #8c4c10}
+#bar{position:absolute;bottom:20px;right:11px;width:106px;display:flex;flex-direction:column;gap:12px}#bar button{width:100%;line-height:1.15}#snd{background:#1b1724;color:var(--paper);box-shadow:0 4px 0 #000}
+#hot a{position:absolute;pointer-events:auto;border-radius:6px}
+#touch{display:none;position:absolute;inset:auto 0 0 0;height:30vh;pointer-events:none}#touch.on{display:block}#touch button{position:absolute;width:82px;height:82px;border-radius:50%;font-size:26px;touch-action:none}#tA{right:22px;bottom:104px;background:#e8352a;color:#fff;box-shadow:0 5px 0 #7c1418}#tB{right:112px;bottom:66px}#tS{position:absolute;left:26px;bottom:72px;width:122px;height:122px;border-radius:50%;background:#0c0a14b0;border:3px solid #ffc41c;pointer-events:auto;touch-action:none}#tS i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8c70,#d8141c 45%,#7c0c14)}
+#story section{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#story a:focus{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:var(--gold);color:var(--ink);padding:10px 16px;z-index:5}
+#story section:focus-within{position:fixed;inset:0;width:auto;height:auto;clip-path:none;font-size:0;pointer-events:none;overflow:visible}#story section:focus-within a:focus{font-size:17px}
+@media (max-width:720px),(max-aspect-ratio:4/5){#hero{left:22px;right:22px;top:auto;bottom:74px}#hero h1{font-size:17.5vw}#hero p{margin-top:12px;font-size:17px;max-width:none}#coin{left:22px;right:22px;top:auto;bottom:78px;max-width:none}#coin p{font-size:16px}#pad{bottom:78px;padding:0 22px}#row{left:22px;right:22px;bottom:78px}#row p{font-size:16px}#end{left:22px;right:22px;top:auto;bottom:74px;max-width:none}#end h2{font-size:10.5vw;margin-bottom:10px}#end ul{margin-top:12px;gap:4px 18px}#end p{font-size:16px}#bar{top:12px;bottom:auto;right:12px;width:auto;flex-direction:row;gap:10px}#bar button{width:auto}button{font-size:12px;padding:10px 11px 9px}}

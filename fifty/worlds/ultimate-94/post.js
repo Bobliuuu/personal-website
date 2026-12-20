@@ -1,0 +1,21 @@
+import * as THREE from 'three';
+/** HDR scene -> depth of field -> a little halation -> tone, grain. */
+export class Post {
+  constructor(r, dpr) {
+    this.r = r; this.dpr = dpr; const mk = o => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, ...o });
+    this.main = mk({ depthBuffer: true, samples: 4 }); this.main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); this.half = mk(); this.dof = mk(); this.g1 = mk(); this.g2 = mk();
+    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.sc = new THREE.Scene(); this.sc.add(this.quad);
+    const u = this.u = { tC: { value: this.main.texture }, tD: { value: this.main.depthTexture }, tH: { value: this.half.texture }, tB: { value: this.dof.texture }, tG: { value: this.g2.texture }, tS: { value: null }, uNF: { value: new THREE.Vector2() }, uF: { value: 3 }, uA: { value: .01 }, uAsp: { value: 1.6 }, uPx: { value: new THREE.Vector2() }, uT: { value: 0 }, uExp: { value: 1 }, uScrim: { value: new THREE.Vector4() }, uDir: { value: new THREE.Vector2() } };
+    const mat = f => new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 vUv;' + f, uniforms: u, depthTest: false, depthWrite: false });
+    const coc = `uniform sampler2D tD;uniform vec2 uNF;uniform float uF,uA,uAsp;float coc(vec2 q){float d=texture2D(tD,q).x,z=uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x));return clamp(uA*(1.-uF/z),-.02,.028);}`;
+    this.mHalf = mat(`uniform sampler2D tC;uniform vec2 uPx;${coc}void main(){vec3 s=vec3(0.);float w=0.,c=0.;for(int i=0;i<4;i++){vec2 q=vUv+uPx*(vec2(i&1,i>>1)*2.-1.)*.5;vec3 a=min(texture2D(tC,q).rgb,vec3(20.));float k=1./(1.+max(a.r,max(a.g,a.b))*.2);s+=a*k;w+=k;c+=coc(q)*.25;}gl_FragColor=vec4(s/w,c);}`);
+    this.mDof = mat(`uniform sampler2D tH;uniform float uAsp,uA;void main(){vec4 c0=texture2D(tH,vUv);if(uA<.0005){gl_FragColor=vec4(c0.rgb,0.);return;}float R=max(abs(c0.a),min(uA*1.6,.02));vec3 s=c0.rgb;float w=1.,nr=0.;float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.9;
+      for(int i=1;i<52;i++){float f=sqrt(float(i)/52.),a=float(i)*2.39996+jt,rr=f*R;vec4 t=texture2D(tH,vUv+vec2(cos(a)/uAsp,sin(a))*rr);float tr=t.a<0.?-t.a:min(t.a,max(abs(c0.a),t.a*step(t.a,c0.a+.002)));float k=smoothstep(rr-.0025,rr+.0015,tr);s+=t.rgb*k;w+=k;nr+=t.a<-.0015?k:0.;}gl_FragColor=vec4(s/w,clamp(nr/19.,0.,1.));}`);
+    this.mGlow = mat(`uniform sampler2D tS;uniform vec2 uDir;uniform float uAsp;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-9;i<=9;i++){float g=exp(-float(i*i)/30.);vec3 a=texture2D(tS,vUv+uDir*float(i)*.0062*vec2(1./uAsp,1.)).rgb;if(uDir.x>.5)a=min(max(a-.95,0.)*.5,vec3(3.));s+=a*g;w+=g;}gl_FragColor=vec4(s/w,1.);}`);
+    this.mOut = mat(`uniform sampler2D tC,tB,tG;uniform float uT,uExp;uniform vec4 uScrim;${coc}float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+      void main(){vec3 c=texture2D(tC,vUv).rgb;vec4 b=texture2D(tB,vUv);c=mix(c,b.rgb,max(smoothstep(.0012,.0034,abs(coc(vUv))),b.a));c+=texture2D(tG,vUv).rgb*.42;c*=1.-uScrim.w*smoothstep(0.,.6,dot(vUv-.5,uScrim.xy)+uScrim.z);c*=uExp*(1.-.34*dot(vUv-.5,vUv-.5)*2.);c*=.66;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));c+=(h12(gl_FragCoord.xy+fract(uT*7.)*311.)-.5)*.02;gl_FragColor=vec4(c,1.);}`);
+  }
+  size(w, h) { const d = this.dpr, W = Math.round(w * d), H = Math.round(h * d); this.main.setSize(W, H); this.half.setSize(W >> 1, H >> 1); this.dof.setSize(W >> 1, H >> 1); this.g1.setSize(W >> 3, H >> 3); this.g2.setSize(W >> 3, H >> 3); this.u.uPx.value.set(1 / W, 1 / H); this.u.uAsp.value = w / h; }
+  pass(m, t) { this.quad.material = m; this.r.setRenderTarget(t); this.r.render(this.sc, this.cam); }
+  render(scene, cam) { const { r, u } = this; u.uNF.value.set(cam.near, cam.far); r.setRenderTarget(this.main); r.render(scene, cam); this.pass(this.mHalf, this.half); this.pass(this.mDof, this.dof); u.tS.value = this.half.texture; u.uDir.value.set(1, 0); this.pass(this.mGlow, this.g1); u.tS.value = this.g1.texture; u.uDir.value.set(0, 1); this.pass(this.mGlow, this.g2); this.pass(this.mOut, null); }
+}

@@ -89,7 +89,8 @@ const HN = [...K.publications.map(p => ({ t: p.title.split(':')[0].replace('Leve
 const hp = ord.map((o, i) => { const e = h('article.pin', h('h3', { style: { 'font-size': 'clamp(19px,1.5vw,24px)' } }, o.u ? h('a', { href: o.u, title: o.full }, o.t) : o.t), h('p.it', o.d)); m.append(e); return e; });
 /* ---------- film back ---------- */
 const post = new Post(R, { uniforms: { shade: { value: 0 }, dk: { value: 0 } }, bloom: .26, knee: 1.2, grade: 'vec2 q=vUv-.5;c*=1.-.45*dot(q,q);c*=mix(1.,smoothstep(.08,.62,vUv.y)*.86+.14,shade);{vec2 e=(vUv-vec2(.15,.11))/vec2(.24,.1);c*=1.-dk*.9*exp(-pow(dot(e,e),1.4));}c=srgb(aces(c));c+=(hash12(px+fract(time)*57.)-.5)*.026;' }); let pd = 1;
-const size = () => { P = port(); pd = dpr(1.6); const w = innerWidth, hh = cv.clientHeight; R.setPixelRatio(pd); R.setSize(w, hh, false); post.size(w, hh, pd); cam.aspect = w / hh; }; size(); addEventListener('resize', size);
+let gq = 1, gs = 1 / 60, gn = 0; const gov = dt => { if (document.hidden || dt > .2) return; gs += (dt - gs) * .04; if (++gn > 80 && gs > 1 / 47 && gq > .56) { gq *= .84; gn = 0; gs = 1 / 60; size(); } };
+const size = () => { P = port(); pd = dpr(1.6) * gq; const w = innerWidth, hh = cv.clientHeight; R.setPixelRatio(pd); R.setSize(w, hh, false); post.size(w, hh, pd); cam.aspect = w / hh; }; size(); addEventListener('resize', size);
 /* ---------- hands ---------- */
 const ray = new THREE.Raycaster(), pl = new THREE.Plane(V(0, 0, 1), -.5), hp3 = V(0, 0, 0), nd = new THREE.Vector2(); let held = null; const toTable = e => { nd.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / cv.clientHeight * 2); ray.setFromCamera(nd, cam); return ray.ray.intersectPlane(pl, hp3); };
 const pick = e => { const q = toTable(e); if (!q) return; let b = null, bd = 1e9; for (const o of objs) { if (!o.on || o.fixed) continue; const d = Math.hypot(q.x - o.x, q.y - o.y) / (o.rad * o.s); if (d < 1.05 && d < bd) { b = o; bd = d; } } return b && { o: b, d: bd, x: q.x, y: q.y }; };
@@ -119,4 +120,4 @@ const tick = (t, dt) => {
   if (frame > 30) { fa = lerp(fa, dt, .04); light.q = clamp(light.q + (fa > .021 ? -.006 : fa < .0175 ? .004 : 0), .3, 1); }
   post.pF.uniforms.dk.value = P ? 0 : clamp(1 - c * 2); post.pF.uniforms.shade.value = P ? 1 - pap : 0; post.time.value = t; post.render(scene, cam); frame++;
 };
-loop((t, dt) => { tick(t, dt); if (frame === 12) ready(); }); if (new URLSearchParams(location.search).has('dbg')) Object.assign(window, { objs, light, SRC, CAM, U });
+loop((t, dt) => { gov(dt); tick(t, dt); if (frame === 12) ready(); }); if (new URLSearchParams(location.search).has('dbg')) Object.assign(window, { objs, light, SRC, CAM, U });

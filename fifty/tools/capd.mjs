@@ -2,7 +2,7 @@
 import puppeteer from 'puppeteer-core'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn, execSync } from 'node:child_process'; import { shot, clip } from './capture.mjs';
 process.chdir(path.join(os.homedir(), 'fifty'));
 if (!/mini/i.test(os.hostname()) && !/mini/i.test(execSync('scutil --get ComputerName').toString())) { console.error('This only runs on a Mac mini.'); process.exit(2); }
-const S = path.join(os.homedir(), 'fifty-spool'), LANES = 2, IDLE = 12 * 60e3; for (const d of ['in', 'out']) fs.mkdirSync(`${S}/${d}`, { recursive: true }); fs.rmSync(S + '/quit', { force: true });
+const S = path.join(os.homedir(), 'fifty-spool'), LANES = 3, IDLE = 12 * 60e3; for (const d of ['in', 'out']) fs.mkdirSync(`${S}/${d}`, { recursive: true }); fs.rmSync(S + '/quit', { force: true });
 const exe = execSync('find ~/fifty-chrome -name chrome-headless-shell -type f | head -1', { shell: '/bin/bash' }).toString().trim();
 const web = spawn(process.execPath, ['tools/serve.mjs', '5050'], { stdio: 'ignore' }); process.on('exit', () => web.kill()); for (const s of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(s, () => process.exit(0));
 let b; const start = async () => (b = await puppeteer.launch({ executablePath: exe, headless: 'shell', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio', '--no-first-run', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] })); await start();

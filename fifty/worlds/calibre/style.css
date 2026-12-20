@@ -24,7 +24,7 @@ h2{font:400 clamp(52px,6.4vw,104px)/.92 Bellefair,serif;letter-spacing:-.015em;t
 .job,.train article{right:24px;left:24px;width:auto;top:auto;bottom:84px;translate:0 0}.train article,.train article.on{translate:0 0}.train h3{font-size:46px}.train p{font-size:20px}.job .where{margin:.3em 0 .6em;font-size:19px}.job p+p{margin-top:.5em;line-height:1.3}
 .spring h2,.spring .lead,.spring dl{left:24px;right:24px;width:auto}.spring h2{top:28px;font-size:50px}.spring .lead{top:84px;font-size:20px}.spring dl{bottom:84px}.spring dd{font-size:15px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.spring dt{font-size:20px}
 .chime.on{padding:0 24px 84px;justify-content:flex-end;gap:12px}.chime h2{font-size:50px}
-.back{padding:0}.back.on{display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 84px}.back h2,.back h3,.back ul{width:auto;margin-left:0}.back h2{font-size:40px}.back ul{font-size:15px;margin-top:6px}.back h3{margin-top:10px;font-size:24px}.back ul:not(.pub) li:nth-child(n+5){display:none}
+.back{padding:0}.back.on{display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 84px}.back h2,.back h3,.back ul{width:auto;margin-left:0}.back h2{font-size:40px}.back ul{font-size:15px;margin-top:6px}.back h3{margin-top:10px;font-size:24px}.back ul:not(.pub) li:nth-child(n+4){display:none}
 .dial.on{padding:0 24px 84px;justify-content:flex-end;gap:12px}.dial h2{font-size:46px}.dial .mail{font-size:27px}.dial .links{font-size:19px;gap:4px 16px}.dial .more{font-size:15px}
-#ear{right:24px;top:auto;bottom:24px}}
+#ear{right:24px;top:auto;bottom:24px;text-shadow:0 0 8px rgba(20,24,34,.3)}}
 @media (prefers-reduced-motion:reduce){.job{animation:none}.train article{transition:none}}

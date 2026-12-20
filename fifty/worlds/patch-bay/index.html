@@ -2,8 +2,8 @@
 <link rel="stylesheet" href="/fonts/reenie-beanie/font.css">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
 <style>
-@font-face{font-family:PB;font-weight:100 900;font-stretch:50% 150%;font-display:block;src:url(/fonts/anybody/anybody-latin-standard-normal.woff2) format("woff2")}
-*{box-sizing:border-box;margin:0}html{background:#b9cbc6;-webkit-text-size-adjust:100%}body{height:1300vh;overflow-x:hidden;font-family:PB,sans-serif;font-stretch:92%;color:#1b2036}
+@font-face{font-family:PB;font-weight:100 900;font-stretch:50% 150%;font-display:block;src:url(/fonts/anybody/anybody-latin-standard-normal.woff2) format("woff2")}@font-face{font-family:PS;font-weight:100 900;src:local("Helvetica Neue Bold"),local("HelveticaNeue-Bold"),local("Arial Bold"),local("Arial-BoldMT");unicode-range:U+2B,U+D7}
+*{box-sizing:border-box;margin:0}html{background:#b9cbc6;-webkit-text-size-adjust:100%}body{height:1300vh;overflow-x:hidden;font-family:PS,PB,sans-serif;font-stretch:92%;color:#1b2036}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}canvas.g{cursor:grab}canvas.gg{cursor:grabbing}
 #open{position:fixed;inset:0;z-index:9;background:#b9cbc6;display:grid;place-content:center;justify-items:center;font:40px "Reenie Beanie";transition:opacity .8s;pointer-events:none}#open.gone{opacity:0}#open svg{width:min(78vw,900px);fill:none;stroke-width:.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;filter:drop-shadow(0 10px 7px rgb(30 50 50/.3))}#open path{stroke-dasharray:1;stroke-dashoffset:1;animation:lay 1.5s .1s cubic-bezier(.4,0,.3,1) forwards}#open path+path{animation-delay:1.3s;animation-duration:1.2s}#open span{margin-top:-18vh}@keyframes lay{to{stroke-dashoffset:0}}
 .pg{position:fixed;left:0;top:0;width:460px;height:490px;transform-origin:0 0;display:none;font-size:22.5px;line-height:1.32;font-weight:500;backface-visibility:hidden;pointer-events:none}.pg a{pointer-events:auto}

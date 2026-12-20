@@ -136,7 +136,8 @@ vec3 mirror(vec2 uv,vec2 px,out float m){vec2 p=(uv-ic)*vec2(asp,1.);float r=len
  pl*=1.-.55*smoothstep(.05,.0,rr)*step(0.,rr)*0.;m=1.;vec3 o=mix(pl,c*(1.-.25*smoothstep(R-.06,R,r)),edge);m=max(edge,sch);return pow(max(o,0.),vec3(2.2))*mix(3.8,1.35,edge);}`;
 const post = new Post(R, { bloom: .12, knee: 1.1, uniforms: X, grade: `if(iris>.001){float mm;vec3 mc=mirror(vUv,px,mm);c=mix(c,mc,mm);}c+=lift;c*=1.-shade.x*smoothstep(.42,.1,vUv.y)*smoothstep(shade.y+.25,shade.y,vUv.x);float lu=dot(c,vec3(.25,.6,.15));c=mix(vec3(lu),c,sat);vec2 qv=vUv-.5;c*=1.-.5*dot(qv,qv);c=srgb(aces(c*1.08));c=mix(c,smoothstep(0.,1.,c),.2);c=mix(c,vec3(.96,.95,.9),flash);c+=(hash12(px+fract(time)*73.)-.5)*.034;`.replace('void', 'void') });
 post.pF.fragmentShader = post.pF.fragmentShader.replace('void main(){vec3 c=', schlieren + '\nvoid main(){vec3 c=');
-let pd = 1; const size = () => { P = port(); pd = dpr(1.6); const w = innerWidth, hh = cv.clientHeight; R.setPixelRatio(pd); R.setSize(w, hh, false); post.size(w, hh, pd); cam.aspect = w / hh; X.asp.value = w / hh; X.zoomS.value = P ? .5 : 1.12; X.ic.value.set(P ? .5 : .615, P ? .5 : .5); }; size(); addEventListener('resize', size);
+let gq = 1, gs = 1 / 60, gn = 0; const gov = dt => { if (document.hidden || dt > .2) return; gs += (dt - gs) * .04; if (++gn > 80 && gs > 1 / 47 && gq > .56) { gq *= .84; gn = 0; gs = 1 / 60; size(); } };
+let pd = 1; const size = () => { P = port(); pd = dpr(1.6) * gq; const w = innerWidth, hh = cv.clientHeight; R.setPixelRatio(pd); R.setSize(w, hh, false); post.size(w, hh, pd); cam.aspect = w / hh; X.asp.value = w / hh; X.zoomS.value = P ? .5 : 1.12; X.ic.value.set(P ? .5 : .615, P ? .5 : .5); }; size(); addEventListener('resize', size);
 
 /* ---------- hands ---------- */
 cv.addEventListener('pointerdown', e => { const n = cur.n; if (['smoke', 'stall', 'scoober', ''].includes(n)) { grab = [e.clientY, tilt, e.clientX]; if (e.pointerType === 'mouse') cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; } });
@@ -177,4 +178,4 @@ const tick = (t, dt) => {
   if (whist) { whist.frequency.value = 500 + Math.abs(aoa) * 2400 + Math.abs(tiltV) * 300; whist.g.gain.value = .03 + .2 * Math.min(1, Math.abs(aoa)); }
   post.time.value = t; R.shadowMap.needsUpdate = true; post.render(scene, cam); frame++;
 };
-for (let i = 0; i < 150; i++) str.step(); t2.al.value = -.16; let pre = 0; loop((t, dt) => { if (pre < 14) { for (let i = 0; i < 14; i++) t2.step(); pre++; } tick(t, dt); if (frame === 14) ready(); }); if (new URLSearchParams(location.search).has('dbg')) Object.assign(window, { post, X, str, setTilt: v => { grab = [0, v, 0]; want = v; }, hm, bk, fh });
+for (let i = 0; i < 150; i++) str.step(); t2.al.value = -.16; let pre = 0; loop((t, dt) => { gov(dt); if (pre < 14) { for (let i = 0; i < 14; i++) t2.step(); pre++; } tick(t, dt); if (frame === 14) ready(); }); if (new URLSearchParams(location.search).has('dbg')) Object.assign(window, { post, X, str, setTilt: v => { grab = [0, v, 0]; want = v; }, hm, bk, fh });

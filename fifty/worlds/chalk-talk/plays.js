@@ -81,7 +81,7 @@ const chart = tall => { const W = tall ? 900 : 1600, H = tall ? 1700 : 900, p = 
   if (tall) { p.line([[30, 240], [870, 244]], { c: 'b', w: 3, dash: 3, k: .4 }); p.line([[30, 1186], [870, 1182]], { c: 'b', w: 3, dash: 3, k: .4 }); } else { p.line([[40, 584], [1560, 576]], { c: 'b', w: 3, dash: 3, k: .3 }); p.line([[1174, 600], [1172, 880]], { c: 'r', w: 4, k: .3 }); p.text('bench', 1196, 630, 34, { c: 'r' }); p.text('cutters', 1440, 560, 34, { c: 'b' }); p.text('handlers', 44, 562, 34, { c: 'b' }); }
   const toks = featured.map((f, i) => { const [x, y] = pos[i]; p.arc(x + 22, y + 4, 24, 24, -1.3, 5.2, { c: i === 7 ? 'r' : 'w', w: 6, k: .7 }); p.text(String(i + 1), x + 22, y + 18, 38, { align: 'center', c: i === 7 ? 'r' : 'y' }); const tw = f.title.length * 15.5; p.line([[x + 62, y + 26], [x + 70 + tw, y + 22]], { c: i === 7 ? 'r' : 'y', w: 4, k: .5 });
     if (!tall && i < 7) p.line([[x + 22, y - 26], [x + 20 + (i % 2 ? 34 : -20), y - 62], [x + 44 + (i % 2 ? 40 : -30), y - 84]], { curve: true, c: 'y', w: 3, head: 14, k: .4 });
-    dom.push(pin(h('a.card', { href: f.href, ...ext }, h('strong', f.title), h('span', f.blurb), f.stat && h('em', f.stat.replace('★ ', '') + ' GitHub stars')), x + 62, y - 34, w - (tall ? 10 : 24))); return null; }).filter(Boolean);
+    dom.push(pin(h('a.card', { href: f.href, ...ext }, h('strong', f.title), h('span', f.blurb), f.stat && h('em', f.stat.replace('★ ', '') + (f.stat.endsWith(' 1') ? ' GitHub star' : ' GitHub stars'))), x + 62, y - 34, w - (tall ? 10 : 24))); return null; }).filter(Boolean);
   return { pen: p, dom, toks }; };
 
 /* 7. cross training */

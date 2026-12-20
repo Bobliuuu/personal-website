@@ -6,7 +6,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 h2{font:500 clamp(2.9rem,5.6vw,6rem)/.93 Bodoni,serif;letter-spacing:-.022em;text-wrap:balance;font-variation-settings:"opsz" 30}
 h3{font:500 2.1rem/1 Bodoni,serif;letter-spacing:-.015em}.role{font-weight:650;margin-bottom:.15rem}p{text-wrap:pretty}
 .lead{font-size:1.28rem;line-height:1.38}a{color:inherit;text-underline-offset:.16em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:3px}a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:5px}
-article{display:grid;gap:.42rem}
+article{display:grid;gap:.42rem;align-content:start}
 .name .two{position:absolute;left:14vw;right:14vw;bottom:9vh;display:grid;grid-template-columns:1.25fr 1fr;gap:6vw}.name .two p:last-child{padding-top:.3rem}
 .left{display:flex;flex-direction:column;justify-content:center;gap:1.35rem;left:6vw;right:auto;width:min(34vw,32rem)}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:0 3.4vw;padding:0 8vw;align-content:end;padding-bottom:9vh}.three h2{position:absolute;left:8vw;right:8vw;top:6.5vh;text-align:center}

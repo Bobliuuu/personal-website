@@ -1,0 +1,14 @@
+*{box-sizing:border-box}html{background:#0b0806}body{margin:0;background:#0b0806;color:#f2ead9;font-family:"Barlow Semi Condensed",sans-serif;overflow-x:hidden}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}#track{height:1350vh;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#story{position:fixed;inset:0;pointer-events:none;z-index:2}
+.say{position:absolute;margin:0;opacity:0;font-weight:500;font-size:clamp(16px,1.35vw,21px);line-height:1.36;text-wrap:balance;max-width:24em;text-shadow:0 1px 2px #0a0705cc,0 0 18px #0a0705b0;will-change:opacity}
+.say b{font-weight:700;color:#f6b93b}.say i{font-family:"Covered By Your Grace";font-style:normal;font-size:1.42em;line-height:1.05;color:#f6c65c}
+#pins a{position:fixed;z-index:4;left:0;top:0;display:block;border-radius:6px;outline-offset:3px;visibility:hidden;-webkit-tap-highlight-color:transparent}#pins a:hover{outline:3px solid #f6b93bcc}#pins a:focus-visible{outline:4px solid #f6b93b}
+#ear{position:fixed;right:18px;top:16px;z-index:5;border:0;padding:7px 15px 6px;background:#d9d1bd;color:#17110c;font:400 19px/1 "Covered By Your Grace";cursor:pointer;transform:rotate(1.6deg);clip-path:polygon(0 8%,2% 0,4% 9%,97% 0,98% 12%,100% 4%,99% 94%,96% 100%,3% 92%,1% 100%)}#ear:hover{background:#f6c65c}#ear:focus-visible{outline:3px solid #f6b93b;outline-offset:2px}
+#bye{position:fixed;z-index:3;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);translate:var(--x,0) var(--y,0);opacity:0;visibility:hidden;color:#17120c;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--d)*.022)}
+#bye h2{font:900 calc(var(--d)*.15)/.82 "Passion One";margin:0;letter-spacing:-.01em;text-transform:uppercase}#bye p{margin:0;font-weight:600;font-size:max(14px,calc(var(--d)*.027));line-height:1.32;max-width:24em}
+#bye a{color:#17120c;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:#c9810a}#bye a:hover{background:#f6b93b}#bye a:focus-visible{outline:3px solid #17120c;outline-offset:2px}
+#bye .mail{font:700 max(19px,calc(var(--d)*.056))/1 "Passion One"}#bye ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.35em .95em;justify-content:center;max-width:76%;font-weight:600;font-size:max(15px,calc(var(--d)*.03))}#bye li a{display:inline-block;padding:2px 0}
+#veil{position:fixed;inset:0;background:#0b0806;z-index:9;display:grid;place-items:center;transition:opacity .9s}#veil span{font:400 30px "Covered By Your Grace";color:#a08a63}[data-ready] #veil{opacity:0;pointer-events:none}
+@media(max-width:700px){.say{font-size:16px;max-width:calc(100vw - 40px)}#track{height:1500vh}#ear{top:12px;right:12px}}

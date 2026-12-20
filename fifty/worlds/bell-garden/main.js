@@ -199,7 +199,8 @@ const path = new Path(([
   { p: 1, pos: [.2, 2.0, -56.5], tar: [-.15, 1.75, -60], fov: 44, dof: 1.4, foc: 3.8, m: { pos: [.95, 2.4, -55.2], tar: [1.1, .95, -60], fov: 46, foc: 4.6 } }]).map((k, i) => ({ tol: [1.4, 1.4, 1.5, .85, .95, .9, 1.05, 1.1, 1.15][i] ?? .12, ...k })));
 const post = window.__post = new Post(R, { bloom: .16, knee: .95, grade: `
  c=pow(c,vec3(1.04,1.,1.05));c=mix(c,vec3(.80,.86,.70),smoothstep(6.,60.,z)*.12);c*=vec3(1.03,1.,.95);vec2 q=vUv-.5;c*=1.-.42*dot(q,q)*1.3;c=aces(c*1.02);c=srgb(c);c=mix(c,smoothstep(0.,1.,c),.28);c=mix(c,vec3(.87,.9,.8),.035);c+=(hash12(px+fract(time)*91.)-.5)*.028;` });
-let pixel = 1; const size = () => { port = portrait(); pixel = dpr(1.6); const w = innerWidth, hh = cv.clientHeight; R.setPixelRatio(pixel); R.setSize(w, hh, false); post.size(w, hh, pixel); opaque.setSize(Math.round(w * pixel * .6), Math.round(hh * pixel * .6)); gU.res.value.set(post.w, post.h); cam.aspect = w / hh; motes.material.uniforms.sz.value = hh * pixel / 900 * 1.5; post.lin.near.value = cam.near; post.lin.far.value = cam.far; }; size(); addEventListener('resize', size);
+let gq = 1, gs = 1 / 60, gn = 0; const gov = dt => { if (document.hidden || dt > .2) return; gs += (dt - gs) * .04; if (++gn > 80 && gs > 1 / 47 && gq > .56) { gq *= .84; gn = 0; gs = 1 / 60; size(); } };
+let pixel = 1; const size = () => { port = portrait(); pixel = dpr(1.6) * gq; const w = innerWidth, hh = cv.clientHeight; R.setPixelRatio(pixel); R.setSize(w, hh, false); post.size(w, hh, pixel); opaque.setSize(Math.round(w * pixel * .6), Math.round(hh * pixel * .6)); gU.res.value.set(post.w, post.h); cam.aspect = w / hh; motes.material.uniforms.sz.value = hh * pixel / 900 * 1.5; post.lin.near.value = cam.near; post.lin.far.value = cam.far; }; size(); addEventListener('resize', size);
 
 /* ---------------- hands ---------------- */
 const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), hit = e => { nd.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / cv.clientHeight * 2); ray.setFromCamera(nd, cam); return ray.intersectObjects(jars.filter(j => Math.abs(j.z - cam.position.z) < 12).map(j => j.g.front), false)[0]; };
@@ -231,5 +232,5 @@ const tick = (t, dt) => {
   R.setRenderTarget(opaque); R.clear(); R.render(scene, cam);
   R.setRenderTarget(post.main); R.autoClear = true; scene.add(glassScene); R.render(scene, cam); scene.remove(glassScene); post.time.value = t; post.finish(); frame++;
 }; const _p = V(0, 0, 0);
-window.__t = Math.round(performance.now()); loop((t, dt) => { tick(t, dt); if (frame === 3) ready(); });
+window.__t = Math.round(performance.now()); loop((t, dt) => { gov(dt); tick(t, dt); if (frame === 3) ready(); });
 if (new URLSearchParams(location.search).has('dbg')) Object.assign(window, { post, path, scroll, jars, pour, scene, cam, R });

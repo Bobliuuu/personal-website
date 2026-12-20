@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The Sideline: Jerry Zhu</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Jerry Zhu, software engineer, seen from the grass beside an ultimate field."><meta name="theme-color" content="#7f9a52">
+<link rel="stylesheet" href="/fonts/sedgwick-ave-display/font.css"><link rel="stylesheet" href="/fonts/gabarito/font.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<style>
+*{box-sizing:border-box;margin:0}html{background:#5d7440;color:#fffaf0;font-family:Gabarito,sans-serif;-webkit-text-size-adjust:100%}body{height:1500vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#open{position:fixed;inset:0;z-index:9;background:#5d7440;display:grid;place-items:center;font:34px "Sedgwick Ave Display";color:#fffaf0;transition:opacity .9s;pointer-events:none}.go #open{opacity:0}
+.c{position:fixed;opacity:0;visibility:hidden;transform:translateY(var(--y,0));text-shadow:0 1px 2px rgb(14 22 6/.55),0 2px 22px rgb(14 22 6/.6)}.c.on{visibility:visible}
+h1,h2{font-weight:800;font-size:clamp(40px,5vw,78px);line-height:.94;letter-spacing:-.025em;text-wrap:balance;margin-bottom:.28em}h3{font-weight:800;font-size:clamp(23px,1.9vw,30px);line-height:1.04;letter-spacing:-.01em;margin-bottom:.2em}
+p,li{font-size:clamp(17.5px,1.42vw,22px);line-height:1.36;font-weight:500;text-wrap:pretty}p+p{margin-top:.6em}.s{font-weight:700;color:#ffd364}ul{list-style:none;padding:0}li+li{margin-top:.5em}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:.16em;text-decoration-color:#ffd364}a:hover{color:#ffd364}a:focus-visible,button:focus-visible{outline:3px solid #ffd364;outline-offset:4px;border-radius:3px}
+button{font:700 18px Gabarito;color:inherit;background:none;border:0;border-bottom:2.5px solid #ffd364;padding:4px 0 2px;cursor:pointer;text-shadow:inherit}button:hover{color:#ffd364}
+.ink{color:#1c2412;text-shadow:0 0 18px rgb(255 248 225/.75),0 0 3px rgb(255 248 225/.6)}.ink .s{color:#7c3410}.ink a{text-decoration-color:#b8500f}.ink a:hover,.ink button:hover{color:#8a3a08}
+#i0{left:5.5vw;top:6.5vh;width:min(38vw,560px)}#i0 p{font-size:clamp(20px,1.75vw,28px);line-height:1.22;font-weight:600}#i1{left:5.5vw;bottom:9vh;width:min(26vw,330px);padding-left:0}
+.L{left:6vw;top:50%;width:min(34vw,500px);transform:translateY(calc(-50% + var(--y,0px)))}#bag .sw{position:relative;min-height:13em}#bag .it{position:absolute;inset:0 0 auto;opacity:0;transition:opacity .25s;visibility:hidden}#bag .it.on{opacity:1;visibility:visible}
+#pull{left:6vw;top:8vh}#sock{position:fixed;right:6vw;bottom:7vh}
+#hud,#hud2{left:50%;top:50%;width:min(30vw,390px);margin-left:calc(min(30vw,390px)/-2);text-align:center;transform:translateY(calc(-50% + var(--y,0px)))}#hud2{width:min(60vw,760px);margin-left:calc(min(60vw,760px)/-2)}#hud h2{font-size:clamp(34px,3.6vw,56px)}
+.four{text-align:center;left:7vw;right:7vw;bottom:8.5vh;display:grid;grid-template-columns:repeat(4,1fr);gap:2.4vw}.four p{font-size:clamp(16.5px,1.22vw,19px);line-height:1.3}.four .s{font-size:16px;margin-bottom:.25em}
+#dog{left:50%;top:6.5vh;width:min(76vw,900px);margin-left:calc(min(76vw,900px)/-2);text-align:center}#dogd{left:50%;bottom:6vh;width:min(60vw,640px);margin-left:calc(min(60vw,640px)/-2);text-align:center;min-height:4.4em}
+#tape{left:6vw;top:7vh;width:min(62vw,900px)}#ring{left:5.5vw;top:50%;width:min(33vw,480px);transform:translateY(calc(-50% + var(--y,0px)))}
+#end{left:6vw;top:7vh;right:6vw}#end h2{font-size:clamp(56px,9vw,148px);margin-bottom:.12em}#end nav{display:flex;flex-wrap:wrap;gap:.35em 1.1em;font-weight:700;font-size:clamp(20px,2vw,32px)}#end p{margin:0 0 .7em;max-width:34em}
+.hit{position:fixed;left:0;top:0;border-radius:50%;display:none}.hit.on{display:block}
+#snd{position:fixed;right:20px;top:14px;z-index:5;font-size:16px;text-shadow:0 1px 8px rgb(14 22 6/.8)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:760px){h1,h2{font-size:38px}p,li{font-size:17px;line-height:1.3}#pull{left:22px;top:60px}.L,#ring{left:22px;right:22px;width:auto;top:auto;bottom:76px;transform:translateY(var(--y,0))}#i0{left:22px;right:22px;top:58px;width:auto}#i0 p{font-size:21px}#i1{left:22px;right:22px;width:auto;top:auto;bottom:80px;text-align:left}#bag .sw{min-height:8.6em}#pull{left:6vw;top:8vh}#sock{right:22px;bottom:22px}
+#hud{width:60vw;margin-left:-30vw}#hud p{font-size:16.5px}#hud2{width:86vw;margin-left:-43vw}.four{left:22px;right:22px;bottom:72px;grid-template-columns:1fr 1fr;gap:14px 18px}.four p{font-size:15.5px;line-height:1.24}.four h3{font-size:20px}#dog{left:22px;right:22px;width:auto;margin:0;top:58px}#dogd{left:22px;right:22px;width:auto;margin:0;bottom:76px}#tape{left:22px;right:22px;width:auto;top:58px}#ring li{font-size:16px}#end{left:22px;right:22px;top:56px}#end h2{font-size:21vw}#end nav{font-size:23px;gap:.3em 1em}#snd{right:16px;top:10px}}
+@media(max-height:700px) and (min-width:761px){h1,h2{font-size:44px}p,li{font-size:17px}}
+</style></head><body><div id="open">Unfolding the chairs</div><canvas id="v" aria-hidden="true"></canvas><main></main><button id="snd" aria-pressed="false">Hear the sideline</button>
+<noscript>Jerry Zhu, software engineer.</noscript><script type="module" src="./main.js"></script><script type="module" src="/shared/nav.js"></script></body></html>

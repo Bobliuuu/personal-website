@@ -1,0 +1,1 @@
+import { registerHooks } from 'node:module'; registerHooks({ resolve(s, c, n) { return s === 'three' ? { url: new URL('../../../vendor/three/three.module.js', import.meta.url).href, shortCircuit: true } : n(s, c); } });

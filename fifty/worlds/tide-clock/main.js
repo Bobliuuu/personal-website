@@ -64,7 +64,7 @@ note('.bio', { bio: 1 }, ...P.bio.slice(1).map(b => h('p', b)), h('p.hint', coar
 JOBS.forEach(j => note('.job', { j }, h('h2', h('span.sr', j.e.company + ', '), j.e.title), h('p.when', j.e.date.join(' to ') + ', ' + j.e.location.split(' · ')[0]), ...li(j.e, j.n)));
 const sre = job('OPENLANE'); note('.job.storm', { storm: 1 }, h('h2', h('span.sr', 'OPENLANE, '), sre.title), h('p.when', sre.date.join(' to ') + ', ' + sre.location.split(' · ')[0]), ...li(sre, 3).reverse());
 /* pools */
-const poolEls = featured.map((f, i) => { const el = h('a.pool', { href: f.href, target: '_blank', rel: 'noopener' }, h('strong', f.title), h('span', f.blurb), f.stat && h('em', f.stat.replace('★ ', '') + ' stars on GitHub')); ui.append(el); return el; });
+const poolEls = featured.map((f, i) => { const el = h('a.pool', { href: f.href, target: '_blank', rel: 'noopener' }, h('strong', f.title), h('span', f.blurb), f.stat && h('em', f.stat.replace('★ ', '') + (f.stat.endsWith(' 1') ? ' star' : ' stars') + ' on GitHub')); ui.append(el); return el; });
 const shellbed = h('div.shells', h('h2', 'Smaller pools, from hackathons'), h('p', ...projects.filter(p => p.winner).slice(0, 9).flatMap((p, i) => [i ? ', ' : '', h('a', { href: p.link, target: '_blank', rel: 'noopener', title: p.description }, p.title)]), '. All nine won something.')); ui.append(shellbed);
 /* gold hour */
 const pick = t => awards.find(a => a.title === t || a.issuer === t);
