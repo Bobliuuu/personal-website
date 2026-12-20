@@ -24,7 +24,7 @@ export function head(x, y, z) {
   const my = -14.6 + a * a * .030, mz = 19.2 - a * a * .052; // a closed mouth that is nearly smiling
   if (a < 11) { d = smin(d, sq((u - my - 1.7) ** 2 + (f - mz + .9) ** 2) - 1.9 * (1 - a * .045), 1.4); d = smin(d, sq((u - my + 1.9) ** 2 + (f - mz + 1.1) ** 2) - 2.15 * (1 - a * .06), 1.4); d = smax(d, -(sq((u - my) ** 2 * 1.6 + (f - mz - .9) ** 2 * .5) - cl(1.2 - a * .06)), .7); }
   d = smax(d, -sph(a, u, f, 9.6, -12.4, 17.2, 1.4), 2);
-  if (s < 0 && f > 12) { const ly = EYE[1] - 1.7 + (a - EYE[0]) ** 2 * .045; d = smax(d, -(sq((u - ly) ** 2 + max(0, abs(a - EYE[0]) - 4.6) ** 2) - .5), .4); }
+  if (s < 0 && f > 12) { const ly = EYE[1] - 1.7 + (a - EYE[0]) ** 2 * .045; d = smax(d, -(sq((u - ly) ** 2 + max(0, abs(a - EYE[0]) - 4.6) ** 2) - .75), .7); }
   { const e = ell(a, u, f, 20.4, 0, -4.5, 3.2, 8.4, 5.6), i = ell(a, u, f, 23.2, 1.0, -3.4, 2.9, 6.0, 3.7); d = smin(d, smax(e, -i, 1.2), 2.0); if (s > 0) d = smax(d, -cap(s, u, f, 24, -.4, -3.4, 12, -.4, -3.4, 1.9, 1.5), 1); }
   { const w = Math.sin(s * 1.15 + Math.sin(u * .22 + s * .12) * 2.2) * .55 + Math.sin(s * 2.7 + u * .3) * .2; let b = smin(cap(a, u, f, 15.5, -6, 2, 10, -20, 9, 4.5, 8), cap(s, u, f, 0, -24, 12, -2, -42, 13, 11.5, 3.5), 8); b = smin(b, cap(a, u, f, 2.5, -10.9, 21.4, 11.5, -16, 13.8, 1.9, 2.6), 1.8); d = smin(d, b + w * ss(-9, -20, u), 2.2); }
   return d;
@@ -36,7 +36,7 @@ export function body(x, y, z) {
   d = smin(d, smin(cap(x, y, z, -87, 50, 4, -62, 25, 43, 14, 10.5), cap(x, y, z, -62, 25, 43, -104, 10, 58, 10.5, 6.6), 4), 5);
   let h = ell(x, y, z, -117, 7.5, 61, 14.5, 6.6, 13.5); for (let i = 0; i < 4; i++) { const zz = 50.5 + i * 6.6, l = [0, 3.6, 3, -1.5][i], z1 = zz + (i - 1.5) * 1.6; h = smin(h, smin(cap(x, y, z, -126, 8.6, zz, -138 - l, 9.6, z1, 3.7, 3.3), cap(x, y, z, -138 - l, 9.6, z1, -147 - l, 3.5, zz + (i - 1.5) * 2.1, 3.3, 2.7), 1.2), 1.8); }
   h = smin(h, smin(cap(x, y, z, -113, 9, 50, -124, 10, 43, 4.4, 3.8), cap(x, y, z, -124, 10, 43, -134, 5.5, 41, 3.8, 3), 1.5), 3); d = smin(d, h, 3.5);
-  let l = smin(cap(x, y, z, 34, 34, -6, 94, 27, 34, 21, 15), cap(x, y, z, 94, 27, 34, 152, 13, 6, 14.5, 9), 8); l = smin(l, smin(cap(x, y, z, 32, 10, 2, 88, 8, 10, 18, 13), cap(x, y, z, 88, 8, 10, 146, 5, -16, 13, 9), 8), 9);
+  let l = smin(cap(x, y, z, 34, 34, -6, 96, 28, 42, 21, 15), cap(x, y, z, 96, 28, 42, 152, 13, 6, 14.5, 9), 6); l = smin(l, smin(cap(x, y, z, 32, 10, 2, 88, 8, 10, 18, 13), cap(x, y, z, 88, 8, 10, 146, 5, -16, 13, 9), 8), 9);
   let ft = cap(x, y, z, 154, 13, 4, 163, 11, 30, 8.2, 6.4); for (let i = 0; i < 5; i++) ft = smin(ft, sph(x, y, z, 161.5 - i * .5, 14.5 - i * 2.9, 36.5 - i, i ? 2.2 : 3.1), 1.2); ft = smin(ft, cap(x, y, z, 148, 6, -18, 158, 5, 10, 8, 6), 3);
   const q = ss(2, 22, x) * ss(156, 140, x), fold = Math.sin(x * .11 + z * .16 + Math.sin(z * .07) * 2) * 1.2 + Math.sin(x * .31 - z * .13 + y * .1) * .45; l -= q * (2.2 + fold * .8); d = smin(d, l, 16); // the quilt, then its turned-down edge
   d -= ss(8, 20, x) * ss(156, 138, x) * .8 + Math.exp(-(((x - 7 - Math.sin(y * .12 + z * .1) * 1.5) / 4.2) ** 2)) * 2.6; return smin(d, ft, 3.5);
