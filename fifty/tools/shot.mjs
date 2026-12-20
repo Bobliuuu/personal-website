@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core'; import fs from 'node:fs'; import path fr
 const a = process.argv.slice(2), slug = a[0], opt = (k, d) => { const i = a.indexOf('--' + k); return i < 0 ? d : (a[i + 1]?.startsWith('--') || a[i + 1] === undefined ? true : a[i + 1]); };
 const mobile = !!opt('mobile', false), [W, H] = (opt('size', mobile ? '390x844' : '1440x900')).split('x').map(Number), at = String(opt('at', '0,.12,.25,.37,.5,.62,.75,.87,1')).split(',').map(Number), settle = +opt('settle', 1800), base = process.env.BASE || 'http://localhost:5050';
 const out = `.shots/${slug}${mobile ? '-m' : ''}`; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
-const release = await acquire(3);
+const release = await acquire(5);
 const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio', '--enable-unsafe-webgpu', '--no-first-run'], defaultViewport: { width: W, height: H, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile } });
 let bad = 0;
 try {

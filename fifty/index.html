@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fifty Worlds for Jerry Zhu</title>
+<link rel="stylesheet" href="/fonts/bricolage-grotesque/font.css">
+<style>
+:root{--bg:#191a17;--fg:#f4f1e8;--dim:#aaa89c;--star:#ffc83d;--cols:5}
+*{box-sizing:border-box}html{background:var(--bg);color-scheme:dark}body{margin:0;color:var(--fg);font:400 16px/1.45 "Bricolage Grotesque",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}:focus-visible{outline:3px solid var(--star);outline-offset:3px}
+header{padding:clamp(20px,3vw,44px) clamp(16px,2.4vw,36px) 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:1rem 3rem}
+h1{margin:0;font-weight:800;font-size:clamp(3.4rem,11.5vw,11.5rem);line-height:.8;letter-spacing:-.065em}
+.say{max-width:21rem;color:var(--dim);margin:0 0 .4rem}.say b{color:var(--fg);font-weight:500}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;align-items:center;padding:1.1rem clamp(16px,2.4vw,36px)}
+nav button{color:var(--dim);padding:.3rem 0;border-bottom:2px solid transparent}nav button:hover{color:var(--fg)}nav button[aria-pressed=true]{color:var(--fg);border-color:currentColor}nav .sp{margin-left:auto}#any{color:var(--bg);background:var(--fg);padding:.45rem 1rem;border-radius:4px}#any:hover{color:var(--bg);background:var(--star)}
+#wall{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;padding:0 3px 3px;list-style:none;margin:0}
+#wall li{position:relative;aspect-ratio:16/10;background:#24251f;overflow:hidden}
+#wall a{position:absolute;inset:0;display:block;color:#fff;text-decoration:none;outline-offset:-4px}
+#wall img,#wall video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#wall video{opacity:0;transition:opacity .25s}#wall .on video.ok{opacity:1}
+.cap{position:absolute;inset:auto 0 0;padding:3.2rem .9rem .7rem;background:linear-gradient(transparent,rgb(0 0 0/.28) 35%,rgb(0 0 0/.8));}
+.cap strong{display:block;font-weight:600;font-size:clamp(1rem,1.35vw,1.3rem);line-height:1.15;letter-spacing:-.015em}.cap span{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1);font-size:.92rem;line-height:1.35}.cap span i{overflow:hidden;font-style:normal;color:#eceadf}li.on .cap span,#wall a:focus-visible .cap span{grid-template-rows:1fr}
+.star{position:absolute;right:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;opacity:0;transition:opacity .15s}.star svg{width:22px;fill:rgb(0 0 0/.35);stroke:#fff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgb(0 0 0/.5))}li:hover .star,li.on .star,.star:focus-visible,.star[aria-pressed=true]{opacity:1}.star[aria-pressed=true] svg{fill:var(--star);stroke:var(--star)}
+#none{padding:12vh clamp(16px,2.4vw,36px);font-size:1.4rem;color:var(--dim);max-width:34rem}
+footer{padding:2.4rem clamp(16px,2.4vw,36px) 4rem;color:var(--dim)}kbd{font:inherit;color:var(--fg);border:1px solid #55564c;border-radius:4px;padding:.02rem .42rem;margin:0 .1rem}
+@media(max-width:1100px){:root{--cols:3}}@media(max-width:700px){:root{--cols:1}header{grid-template-columns:1fr}nav{gap:.2rem 1.1rem;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}nav .sp{margin-left:0}.star{opacity:1}footer .k{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Fifty<br>Worlds</h1><p class="say"><b>Fifty ways to meet Jerry Zhu.</b> Hover for a trailer, click to walk in, then scroll. Star the ones you might keep.</p></header>
+<nav aria-label="Filter"></nav>
+<main><ul id="wall"></ul><p id="none" hidden>Nothing starred yet. Hover a world and press the star, or hit S.</p></main>
+<footer><span class="k"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move, <kbd>Enter</kbd> walk in, <kbd>S</kbd> star. Inside a world, <kbd>[</kbd> and <kbd>]</kbd> go to its neighbours and <kbd>Esc</kbd> comes back here.</span></footer>
+<script type="module">
+import { worlds } from '/worlds.js';
+const $ = s => document.querySelector(s), wall = $('#wall'), nav = $('nav'), KEY = 'fifty-stars', load = () => new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+let stars = load(), mood = 'all', cur = null; const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const moods = [['all', 'All fifty'], ['calm', 'Calm'], ['sport', 'Sport'], ['miniature', 'Miniature'], ['light', 'Light and matter'], ['machine', 'Machines'], ['screen', 'Print and pixel'], ['journey', 'Journeys'], ['odd', 'Odd'], ['stars', 'Starred']];
+for (const [k, t] of moods) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = t; if (k === 'stars') b.className = 'sp'; b.onclick = () => { mood = k; show(); }; nav.append(b); }
+const any = document.createElement('button'); any.id = 'any'; any.textContent = 'Surprise me'; any.onclick = () => { const v = items.filter(i => !i.el.hidden); location = `/worlds/${(v[Math.random() * v.length | 0] || items[0]).w.slug}/`; }; nav.append(any);
+const items = worlds.map(w => { const el = document.createElement('li'); el.id = w.slug;
+  el.innerHTML = `<a href="/worlds/${w.slug}/"><img src="/media/${w.slug}.jpg" alt="" ${w.n > 15 ? 'loading="lazy"' : ''}><div class="cap"><strong>${w.title}</strong><span><i>${w.line}</i></span></div></a><button class="star" aria-label="Star ${w.title}"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button>`;
+  el.addEventListener('pointerenter', e => e.pointerType === 'mouse' && focus(el)); el.addEventListener('pointerleave', () => cur === el && focus(null)); el.querySelector('a').addEventListener('focus', () => focus(el)); el.querySelector('.star').onclick = () => toggle(w.slug); wall.append(el); return { w, el }; });
+function focus(el) { if (cur === el) return; cur?.classList.remove('on'); cur?.querySelector('video')?.remove(); cur = el; if (!el) return; el.classList.add('on'); if (still) return; const v = document.createElement('video'); Object.assign(v, { src: `/media/${el.id}.mp4`, muted: true, loop: true, playsInline: true, autoplay: true }); v.onplaying = () => v.classList.add('ok'); el.querySelector('img').after(v); v.play().catch(() => {}); }
+function toggle(s) { stars = load(); stars.has(s) ? stars.delete(s) : stars.add(s); localStorage.setItem(KEY, JSON.stringify([...stars])); show(); }
+function show() { for (const { w, el } of items) { el.hidden = !(mood === 'all' || (mood === 'stars' ? stars.has(w.slug) : w.mood === mood)); el.style.display = el.hidden ? 'none' : ''; el.querySelector('.star').setAttribute('aria-pressed', stars.has(w.slug)); } for (const b of nav.querySelectorAll('[data-k]')) { b.setAttribute('aria-pressed', b.dataset.k === mood); if (b.dataset.k === 'stars') b.textContent = stars.size ? `Starred (${stars.size})` : 'Starred'; } $('#none').hidden = items.some(i => !i.el.hidden); }
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key.toLowerCase() === 's' && cur) return toggle(cur.id); const c = +getComputedStyle(document.documentElement).getPropertyValue('--cols'), d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: c, ArrowUp: -c }[e.key]; if (!d) return; e.preventDefault(); const v = items.filter(i => !i.el.hidden), i = v.findIndex(x => x.el === cur), n = v[i < 0 ? 0 : Math.min(v.length - 1, Math.max(0, i + d))]; n?.el.querySelector('a').focus(); n?.el.scrollIntoView({ block: 'nearest' }); });
+addEventListener('pageshow', () => { stars = load(); show(); }); show();
+if (location.hash) requestAnimationFrame(() => { const t = document.getElementById(location.hash.slice(1)); t?.scrollIntoView({ block: 'center' }); t?.querySelector('a').focus({ preventScroll: true }); });
+// A phone has no hover: play whichever world sits in the middle of the screen.
+if (matchMedia('(hover:none)').matches) { const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && focus(e.target)), { rootMargin: '-45% 0px -45% 0px' }); items.forEach(i => io.observe(i.el)); }
+</script>
+</body>
+</html>

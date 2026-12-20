@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tide Clock · Jerry Zhu</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="One tidal bay, one full day. Jerry Zhu's story, written on the sand.">
+<link rel="stylesheet" href="/fonts/poiret-one/font.css"><link rel="stylesheet" href="/fonts/averia-serif-libre/font.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<style>
+html{background:#e9cdb9}body{margin:0;height:1250vh;font-family:"Averia Serif Libre",serif;color:#3a2213;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+#ui{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note,.pool,.shells{position:absolute;left:0;top:0;will-change:transform,opacity;visibility:hidden;opacity:0}
+.note p,.note h2,.note dl{margin:0}.note a,.shells a,.pool{pointer-events:auto}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}a:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
+/* pressed into sand: light catches the far lip */
+.note{text-shadow:0 1px 0 rgb(255 244 222/.55),0 -1px 1px rgb(70 38 14/.12)}
+.hero{width:min(25rem,86vw);font-size:1.06rem;line-height:1.42;color:#3d2a2c;text-shadow:0 0 18px rgb(250 222 205/.8)}.lead{font-size:1.5rem;line-height:1.22;margin-bottom:.5rem!important;font-weight:700}
+.bio{width:min(37rem,calc(100vw - 44px));font-size:1.55rem;line-height:1.32}.bio p+p{margin-top:.7rem}.hint{font-style:italic;font-size:1.05rem;opacity:.86}
+.job{width:min(47rem,calc(100vw - 48px));font-size:1.09rem;line-height:1.4;font-weight:700;color:#402511}.job h2{font-size:1.65rem;line-height:1.15}.job .when{font-style:italic;font-weight:400;margin:.15rem 0 .7rem}.job p+p{margin-top:.5rem}
+.storm{width:min(39rem,calc(100vw - 44px));color:#f3f1e6;text-shadow:0 1px 8px rgb(16 24 26/.85),0 0 22px rgb(16 24 26/.6);font-weight:400}
+.gold{width:min(29rem,calc(100vw - 44px));font-size:1.14rem;line-height:1.42;color:#33161a;text-shadow:0 0 16px rgb(255 205 150/.75)}.gold h2,.tides h2{font-size:2rem;line-height:1.1;margin-bottom:.5rem}
+.tides{width:min(33rem,calc(100vw - 44px));color:#33161a;font-size:1.08rem;line-height:1.35;text-shadow:0 0 16px rgb(255 190 140/.85)}.tides dl{display:grid;grid-template-columns:max-content 1fr;gap:.34rem 1.4rem}.tides dt{font-weight:700}.tides dd{margin:0}.tides .pub{margin-top:.9rem}
+.night{width:min(40rem,calc(100vw - 44px));color:#e6f6f4;text-shadow:0 0 18px rgb(60 220 230/.5),0 1px 3px rgb(2 10 20/.7);font-size:1.15rem;line-height:1.5}.night .lead{font-weight:400}.mail a{font-size:clamp(1.5rem,3.1vw,2.6rem);line-height:1.25;text-decoration-color:rgb(120 240 240/.7)}.links{display:flex;flex-wrap:wrap;gap:.2rem 1.3rem;margin:.7rem 0 .8rem!important}
+.pool{display:block;width:min(15.5rem,62vw);text-decoration:none;color:#f5efe0;text-shadow:0 1px 3px rgb(0 0 0/.95),0 0 14px rgb(8 10 14/.95),0 0 30px rgb(8 10 14/.8);line-height:1.36;font-size:1rem}.pool strong{display:block;font-family:"Poiret One";font-size:2.1rem;line-height:1.05;margin-bottom:.35rem;-webkit-text-stroke:.7px currentColor;font-weight:400}.pool em{display:block;margin-top:.3rem;color:#f2c98a}.pool:hover strong{text-decoration:underline;text-decoration-thickness:1px}
+.shells{width:min(46rem,calc(100vw - 52px));color:#f5efe0;font-size:1.35rem;line-height:1.5;text-shadow:0 1px 3px rgb(0 0 0/.95),0 0 18px rgb(8 10 14/.95),0 0 34px rgb(8 10 14/.9)}.shells h2{font:400 2.5rem/1.1 "Poiret One";-webkit-text-stroke:.7px currentColor;margin:0 0 .6rem}.shells p{margin:0}
+#clock{position:fixed;right:26px;bottom:24px;width:64px;height:64px;pointer-events:none;transition:color .6s;color:#3a2213}body[data-ink=pale] #clock{color:#f3ecd9}#clock svg{width:100%;height:100%;display:block}#clock i{position:absolute;inset:0;background:linear-gradient(currentColor,currentColor) 50% 13px/1.5px 21px no-repeat}#clock b{position:absolute;right:76px;top:22px;font:400 1.05rem/1.2 "Averia Serif Libre";font-style:italic;white-space:nowrap}
+@media(max-width:700px){.hero{font-size:.98rem}.lead{font-size:1.28rem}.bio{font-size:1.22rem}.job{font-size:.96rem;line-height:1.34}.job h2{font-size:1.3rem}.storm,.gold,.tides{font-size:.97rem}.gold h2,.tides h2{font-size:1.6rem}.pool{width:calc(100vw - 52px);font-size:.98rem}.pool strong{font-size:1.9rem}.shells{font-size:1.12rem}.shells h2{font-size:2rem}#clock{width:48px;height:48px;right:16px;bottom:16px}#clock i{background-position:50% 10px;background-size:1.5px 15px}#clock b{right:56px;top:14px}}
+</style></head><body><canvas id="c" aria-hidden="true"></canvas><main id="ui"></main>
+<div id="clock" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor"><circle cx="32" cy="32" r="30.5"/><circle cx="32" cy="32" r="27.5" stroke-width=".6"/><g stroke-width="1.2"><path d="M32 4v6M32 54v6M4 32h6M54 32h6"/><path stroke-width=".7" d="M46 7.8l-2 3.4M56.2 18l-3.4 2M56.2 46l-3.4-2M46 56.2l-2-3.4M18 56.2l2-3.4M7.8 46l3.4-2M7.8 18l3.4 2M18 7.8l2 3.4"/></g><path stroke-width=".8" d="M20 41q3-3 6 0t6 0 6 0 6 0"/></svg><i></i><b></b></div>
+<script type="module" src="./main.js"></script><script type="module" src="/shared/nav.js"></script></body></html>
