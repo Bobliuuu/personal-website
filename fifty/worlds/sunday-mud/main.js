@@ -119,7 +119,7 @@ const S = [
   { // strides
     set() { M.uH.value = hC; M.uPatch.value.set(1.7, 0, 5.6, 1.7); M.uWater.value = -.021; M.uAmp.value = .55; M.uGrass.value = .25; decC.forEach((d, i) => put(i, d, stepX[i], port ? -.02 : -.02)); M.uPad.value = .4; },
     go(u) { const n = u * 3, i = Math.min(2, Math.floor(n)), v = n - i, x = lerp(stepX[i], stepX[Math.min(2, i + 1)], ez(.8, 1, v) * .5) - (i ? (stepX[i] - stepX[i - 1]) * .5 * (1 - ez(0, .16, v)) : 0);
-      const close = 1 - ez(.36, .6, v); port ? look(x, lerp(1.66, 1.05, close), lerp(1.12, 1.0, close), x, 0, lerp(.16, -.1, close), 50) : look(x + pointer.sx * .04 - close * .1, lerp(1.12, .56, close), lerp(.84, .98, close), x, lerp(0, .06, close), lerp(.045, -.16, close), 42);
+      const close = 1 - ez(.36, .6, v); port ? look(x, lerp(1.66, 1.34, close), lerp(1.12, 1.08, close), x, 0, lerp(.16, -.1, close), 50) : look(x + pointer.sx * .04 - close * .1, lerp(1.12, .56, close), lerp(.84, .98, close), x, lerp(0, .06, close), lerp(.045, -.16, close), 42);
       lights([[-5.5, 7.4, -9, .33, 1, .9, .72, 0], [8, 7, -12, .24, 1, .92, .78, 0], [-16, 9, -30, .5, 1, .88, .68, 1], [15, 9, -32, .5, 1, .88, .68, 1], [2.5, 5, 5, .045, .85, .95, 1.1, 0]], 1.5);
       const dn = ez(.0, .24, v), upk = ez(.34, .62, v), y = (1 - dn) * .62 + upk * 1.15, rz = -(1 - dn) * .0 + (1 - dn) * .42 - upk * .95; boot.visible = v < .66; boot.u.uSole.value = soles[i]; boot.scale.set(SL, SL, SL * (i % 2 ? -1 : 1)); const piv = upk > 0 ? .4 * SL : -.36 * SL; boot.rotation.set(0, 0, rz); boot.position.set(stepX[i] + piv - Math.cos(rz) * piv - (1 - dn) * .42 + upk * .35, y - Math.sin(rz) * piv + .004 - .012 * dn * (1 - upk), -.2);
       M.uRevX.value.set(stepX[0] + .85, stepX[1] + .85, 99, 0); const r = j => j < i ? 1 : j > i ? 0 : ez(.15, .25, v); M.uRevA.value.set(r(0), r(1), r(2), 0);
@@ -127,7 +127,7 @@ const S = [
       focus.set(x, 0, 0); spanS = 1.5; } },
   { // tent city
     set() { M.uPatch.value.set(0, 2, 12, 12); M.uWater.value = -.004; M.uAmp.value = .75; M.uGrass.value = .5; },
-    go(u) { const a = ez(0, .34, u), b = port ? ez(.64, .82, u) : 0; const ty = 1.42; if (port) look(lerp(lerp(.5, -.32, a), .86, b), lerp(1.2, ty, a), lerp(7, -1.45, a), lerp(lerp(0, -.32, a), .86, b), lerp(1.25, ty - .02, a), -3.7, lerp(56, 62, a)); else look(lerp(.9, .05, a) + pointer.sx * .06, lerp(1.0, 1.38, a), lerp(7.4, -1.5 - .1 * ez(.34, 1, u), a), lerp(-.2, .05, a), lerp(1.35, 1.35, a), -3.7, lerp(46, 53, a));
+    go(u) { const a = ez(0, .34, u), b = port ? ez(.64, .82, u) : 0; const ty = port ? 1.2 : 1.42; if (port) look(lerp(lerp(.5, -.32, a), .86, b), lerp(1.2, ty, a), lerp(7, -1.45, a), lerp(lerp(0, -.32, a), .86, b), lerp(1.25, ty - .02, a), -3.7, lerp(56, 62, a)); else look(lerp(.9, .05, a) + pointer.sx * .06, lerp(1.0, 1.38, a), lerp(7.4, -1.5 - .1 * ez(.34, 1, u), a), lerp(-.2, .05, a), lerp(1.35, 1.35, a), -3.7, lerp(46, 53, a));
       lights([[.3, 2.3, -1.5, .03 * lerp(1, 1.15, a), 1, .68, .36, 0], [14, 9, -30, 1., 1, .92, .78, 1], [-15, 9.4, -32, 1., 1, .88, .68, 1], [4.4, 2.5, 1.5, .0035, 1, .64, .3, 0], [-4.5, 2.5, 2.6, .003, 1, .64, .3, 0]], 1.15);
       tents.visible = boards.visible = true; focus.set(0, .4, -2); spanS = 6; [[-2.1, -.1, 4, 1.2], [2.5, .6, 6, -1.1], [-2.6, 3.4, 1, .6], [2.3, 3.6, 0, -.4], [5.2, -4.4, 5, 0]].forEach(([x, z, i, r], j) => { const p = pl[j]; stance(p, x, .985, z, r); idle(p, i, t); T.steamAt[j].set(x, 1.4, z, .5); }); } },
   { // the slide
@@ -157,7 +157,7 @@ for (const [f, x, y, w, ht] of spots) pin(`${f.title}: ${f.blurb}`, f.href, port
 for (const [f, x, y, w, ht] of spotsS) pin(`${f.title}, ${f.publisher}`, f.url, port ? [.594, .608] : [.53, .608], () => T.onBoard(b2, sw, shh, x / 1150, y / 1150, w / 1150, ht / 1150));
 lost.forEach((p, i) => pin(`${p.title}: ${p.description}`, p.link, [.798, .878], () => { const d = lostD[i], o = []; for (const [a, b] of [[-1, -.7], [1, -.7], [1, .62], [-1, .62]]) o.push(V(a * .12, .03, b * .12).applyMatrix4(d.matrixWorld)); return o; }));
 { // boards stand in the lit tent
-  b1.position.set(port ? -.32 : -.5, 1.42, -3.75); b1.rotation.x = -.04; b2.position.set(port ? .86 : 1.14, port ? 1.42 : 1.4, -3.72); b2.rotation.set(-.04, 0, .012); }
+  if (port) { b1.scale.setScalar(.92); b2.scale.setScalar(.92); } b1.position.set(port ? -.32 : -.5, port ? 1.18 : 1.42, -3.75); b1.rotation.x = -.04; b2.position.set(port ? .86 : 1.14, port ? 1.2 : 1.4, -3.72); b2.rotation.set(-.04, 0, .012); }
 
 // ---------- the visitor slides ----------
 const ray = new THREE.Raycaster(), pl0 = new THREE.Plane(V(0, 1, 0), 0), hit = V(), last = [0, 0]; let had = false, wake = 0;

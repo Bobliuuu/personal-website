@@ -126,7 +126,7 @@ float rev(float x){if(uRevX.w>.5)return 1.-smoothstep(uRevX.x-.16,uRevX.x+.04,x)
 float bh(vec2 q,float l){return (textureLod(uBase,q/6.,l).r+textureLod(uBase,q.yx/23.+.3,l).r*.9)*uAmp;}
 vec4 ph(vec2 q,float l){vec2 u=(q-uPatch.xy)/uPatch.zw+.5;u.y=1.-u.y;vec2 e=smoothstep(vec2(0),vec2(.02),u)*smoothstep(vec2(0),vec2(.02),1.-u);return textureLod(uH,u,l)*e.x*e.y;}
 vec2 dg(vec2 q){vec2 u=(q-uPatch.xy)/uPatch.zw+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec2(0);return textureLod(uDig,u,0.).rg;}
-float H(vec2 q,float l){vec4 p=ph(q,l);float r=rev(q.x);float f=1.-.985*flat3(q);return bh(q,l)*(1.-.65*max(p.b,p.a*r))*f+min(p.r,p.r*f)+p.g*r*f+dg(q).r;}`;
+float H(vec2 q,float l){vec4 p=ph(q,l);float r=rev(q.x);float f=1.-.985*flat3(q);return bh(q,l)*(1.-.65*max(p.b,p.a*r))*f+min(p.r,p.r*f)+p.g*r*f+dg(q).r*f;}`;
 const groundMat = new THREE.ShaderMaterial({ uniforms: { ...G, ...M },
   vertexShader: `uniform vec3 uFocus;varying vec3 vP;${hfn}void main(){vec2 a=position.xz;vec2 q=sign(a)*(abs(a)*2.6+pow(abs(a),vec2(5.))*90.)+uFocus.xz;float far=max(abs(a.x),abs(a.y));vP=vec3(q.x,H(q,far*3.),q.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
   fragmentShader: lib + hfn + /* glsl */`uniform sampler2D uMirror,uD0,uD1,uD2;uniform mat4 uMirM;uniform vec4 uLine;uniform float uWater,uGrass;varying vec3 vP;
