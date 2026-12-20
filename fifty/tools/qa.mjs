@@ -1,0 +1,4 @@
+// node tools/qa.mjs [slugs] : final pass over every world, desktop + phone (+ reduced motion), summary in .shots/qa.txt
+import fs from 'node:fs'; import { run } from './remote.mjs'; import { worlds } from '../worlds.js';
+const want = process.argv[2]?.split(',') || worlds.map(w => w.slug), q = want.flatMap(s => [[s, 'd'], [s, 'm'], [s, 'r']]), rows = [];
+await Promise.all(Array.from({ length: 18 }, async () => { while (q.length) { const [s, k] = q.shift(), m = k === 'm', o = { W: m ? 390 : 1440, H: m ? 844 : 900, mobile: m, reduced: k === 'r', settle: 1600, at: k === 'r' ? [0, .5, 1] : [0, .2, .4, .6, .8, 1], clicks: [], drag: [], hold: false, qa: 1 }; const { log } = await run('qa', s, o, `.shots/qa/${s}-${k}`).catch(e => ({ log: '[harness] ' + e.message })); rows.push(`${s} ${k} ${log.trim().replace(/\n/g, ' | ').replace(/\{"height".*?\} ?/, '').slice(0, 600)}`); fs.writeFileSync('.shots/qa.txt', rows.sort().join('\n') + '\n'); } })); process.exit(0);

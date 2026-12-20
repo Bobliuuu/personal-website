@@ -5,7 +5,7 @@ const job = (c, i = 0) => C.experience.filter(e => e.company === c)[i], pts = (c
 const Job = (c, i, pick) => { const e = job(c, i); return h('article.job.soft', h('h3', `${e.title}, ${e.company}`), h('p.when', e.date.join(' to ')), h('ul', pts(c, i, pick))); };
 
 at(0, h('section.soft', h('h1.vh', C.profile.name), h('p.lede', { style: { position: 'absolute', top: '83lvh', right: 'clamp(22px,6.5vw,110px)', width: 'min(27rem,70vw)', 'text-align': 'right' } }, 'He threw it a minute ago. If you follow it, it will show you around. ', h('span', matchMedia('(pointer:coarse)').matches ? 'Tap the field and watch what the wind does.' : 'Run your hand through the grass on the way.'))));
-at(.145, h('section.soft', h('div.col', h('h2', { style: { 'margin-top': '22lvh' } }, 'Software engineer, reliable backhand.'), h('p.lede', C.profile.bio[0]), h('p.lede', C.profile.bio[2]), h('p.lede', { style: { 'font-size': '1.02rem' } }, C.profile.headline))));
+at(.145, h('section.soft', h('div.col', h('h2', { style: { 'margin-top': '22lvh' } }, 'Software engineer, varsity frisbee.'), h('p.lede', C.profile.bio[0]), h('p.lede', C.profile.bio[2]), h('p.lede', { style: { 'font-size': '1.02rem' } }, C.profile.headline))));
 at(.262, h('section', h('div.col', h('h2.soft', { style: { 'margin-top': '14lvh' } }, 'Under the maple, this year'), Job('StackAdapt', 0, [1, 2, 3]), Job('Super.com', 0, [0, 1, 2]))));
 at(.462, h('section', h('div.col.right', h('h2.soft', { style: { 'margin-top': '12lvh' } }, 'The ridge, where things must keep turning'), Job('Aview International', 0, [0, 1, 3]), Job('OPENLANE', 0, [1, 2]), Job('Aviato', 0, [0, 1]))));
 const feat = C.featured.slice(0, 6), proj = ['Steglib', 'RAIdology'].map(t => C.projects.find(p => p.title === t));

@@ -134,7 +134,7 @@ for (let i = 0; i < 4; i++) { const c = .826 + i * .0145, s = i % 2 ? 1 : -1; co
 cap(.882, .905, 'B', h('h3', 'Ah. You woke somebody.'));
 cap(.912, .937, 'Rr', h('h3', 'Holding up the last one'), h('ul', P.publications.map(q => h('li', A(q.url, q.title.split(/[:,] /)[0]), `, ${q.publisher}, ${q.date.slice(-4)}`))));
 cap(.940, .957, 'L', h('h2', 'Right here'), h('p', 'A windowsill, a cat, six small globes.'));
-cap(.986, 1.02, 'TL day', h('h2', 'Morning'), h('p', 'You have mail, or Jerry could. He reads everything.'), h('p.big', h('a', { href: 'mailto:' + P.profile.email }, P.profile.email)), h('p.row', [...P.links.map(l => A(l.href, l.name)), h('a', { href: P.profile.resume }, 'Résumé')]));
+cap(.986, 1.02, 'TL day', h('h2', 'Morning'), h('p', 'You have mail, or Jerry could. The flap is open.'), h('p.big', h('a', { href: 'mailto:' + P.profile.email }, P.profile.email)), h('p.row', [...P.links.map(l => A(l.href, l.name)), h('a', { href: P.profile.resume }, 'Résumé')]));
 
 // --- post: depth of field, a little halation, grade
 const rtO = { type: THREE.HalfFloatType, samples: 4, depthBuffer: true, generateMipmaps: false }; const rtA = new THREE.WebGLRenderTarget(4, 4, rtO); rtA.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); const rtB = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });

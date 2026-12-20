@@ -202,7 +202,7 @@ export const can = () => cut({ w: 2.2, h: 1.6, y0: 0, ppu: 170, depth: .08, outl
 export function iron() {
   const L = Object.fromEntries(K.links.map(l => [l.name, l.href])), mail = K.profile.email;
   const ads = [ // x, y, w, h, bg, ink, head, sub, foot, href
-    [-5.1, 3.3, 3.1, 3.4, '#e9c76a', '#3a1b12', 'GitHub', 'Fresh code daily, some of it baked', 'All recipes open to inspection', L.GitHub],
+    [-5.1, 3.3, 3.1, 3.4, '#e9c76a', '#3a1b12', 'GitHub', 'Fresh code, and some of it baked', 'All recipes open to inspection', L.GitHub],
     [-5.1, 1.45, 3.1, 1.8, '#2b6f6c', '#fdeebf', 'LinkedIn', 'Respectable introductions', '', L.LinkedIn],
     [-5.1, 0, 3.1, 1.4, '#d8452b', '#fff0cc', 'YouTube', 'Pictures that move!', '', L.YouTube],
     [-1.95, 3.0, 3.9, 3.7, '#f2e4bb', '#7e1f18', 'WRITE', 'to the management', mail, 'mailto:' + mail],

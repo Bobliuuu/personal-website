@@ -13,7 +13,7 @@ const rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: HF, forma
 // ---------- shared uniforms ----------
 export const G = {
   uT: { value: 0 }, uLP: { value: [0, 1, 2, 3, 4].map(() => V(0, 9, -40)) }, uLC: { value: [0, 1, 2, 3, 4].map(() => V()) }, uSunDir: { value: V(-.36, .25, -.83).normalize() }, uSun: { value: 0 }, uAmb: { value: 1 }, uFog: { value: .012 },
-  uPass: { value: 0 }, uShadow: { value: null }, uShM: { value: new THREE.Matrix4() }, uMirror: { value: null }, uMirM: { value: new THREE.Matrix4() }, uCloud: { value: null }, uDet: { value: null }, uRain: { value: 1 }, uSplatY: { value: 0 },
+  uPass: { value: 0 }, uShadow: { value: null }, uShM: { value: new THREE.Matrix4() }, uMirror: { value: null }, uMirM: { value: new THREE.Matrix4() }, uCloud: { value: null }, uDet: { value: null }, uRain: { value: 1 }, uDry: { value: 0 }, uSplatY: { value: 0 },
 };
 export const lib = noise + /* glsl */`
 uniform float uT,uSun,uAmb,uFog,uRain;uniform vec3 uLP[5],uLC[5],uSunDir;uniform int uPass;uniform sampler2D uShadow,uCloud,uDet;uniform mat4 uShM;

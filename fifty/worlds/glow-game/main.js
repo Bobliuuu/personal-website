@@ -19,7 +19,7 @@ const jobs = [
   { n: 'Aviato', w: W('Aviato', fit(6, .95, 4), 67, port ? 7.6 : 6.9, -6, { w: .05 }), at: .658 },
 ];
 const COL = [[1, .36, .2], [1, .68, .12], [.75, 1, .22], [.2, 1, .5], [.16, .85, 1], [.32, .5, 1], [.72, .36, 1], [1, .3, .62]].map(c => V(...c));
-const EX = 98, show = C.featured.map((f, i) => { const col = port ? i % 2 : i % 4, row = port ? i >> 1 : i >> 2, units = { 'Flapping Airplanes': 16.6, 'qwentensor': 10, '10% Challenge': 13, 'Qwen in Qwen': 11.6, 'bobliu-os': 8.6, 'QwenOS': 7.4, 'qwenTPU': 8.6, 'allgit': 5.2 }[f.title] || 10, s = Math.min(port ? .28 : .34, (port ? 2.35 : 2.9) / units), x = EX + (port ? (col - .5) * 3.0 : (col - 1.5) * 3.3), y = port ? 9.1 - row * 2.02 : 5.75 - row * 2.12; return { f, w: W(f.title, s, x, y, -1 - (port ? 0 : Math.abs(col - 1.5) * -.25), { c: COL[i], w: .016 }), c: COL[i], tr: T.trail(40, COL[i], .02), x, y }; });
+const EX = 98, show = C.featured.map((f, i) => { const col = port ? i % 2 : i % 4, row = port ? i >> 1 : i >> 2, units = { 'Flapping Airplanes': 16.6, 'qwentensor': 10, '10% Challenge': 13, 'Qwen in Qwen': 11.6, 'bobliu-os': 8.6, 'QwenOS': 7.4, 'qwenTPU': 8.6, 'allgit': 5.2 }[f.title] || 10, s = Math.min(port ? .28 : .34, (port ? 2.35 : 2.9) / units), x = EX + (port ? (col - .5) * 3.0 : (col - 1.5) * 3.3), y = port ? 9.1 - row * 2.02 + (row ? 0 : .24) : 5.75 - row * 2.12; return { f, w: W(f.title, s, x, y, -1 - (port ? 0 : Math.abs(col - 1.5) * -.25), { c: COL[i], w: .016 }), c: COL[i], tr: T.trail(40, COL[i], .02), x, y }; });
 const flight = T.trail(60, WARM, .022), shot = T.trail(60, V(.4, .78, 1), .022), discs = show.map(s => T.disc(s.c));
 
 // ---------- the copy ----------

@@ -21,7 +21,7 @@ const D = [
   { w: 1.15, paper: '#2b50ff', ink: '#fff', cls: 'three', el: [h('h2', 'One pool, three magnets'), job(0, [1, 2]), job(4, [1, 2]), job(10, [2, 0])] },
   { w: 1, paper: '#ffcf0d', ink: '#171000', cls: 'left', el: [h('h2', 'Close the gap and it jumps'), job(5, [0, 1, 2]), h('p', `Before that, ${X[6].title} at the same place, from ${when(X[6])}.`)] },
   { w: 1.15, paper: '#f7bccb', ink: '#2a0714', cls: 'tray', el: [h('h2', 'Eight wells. Dip into any of them.'), ...wells] },
-  { w: 1, paper: '#0c8a5f', ink: '#f3fff6', cls: 'left', el: [h('h2', 'It dances to whatever you sing'), h('p.lead', 'Varsity ultimate for the Waterloo Warriors, UW Acapella, hip hop and breaking, a garden, and a clarinet that once sat first chair for the province.'), h('p', 'There is a speaker under this dish.'), h('div.btns', playB, listenB)] },
+  { w: 1, paper: '#0c8a5f', ink: '#f3fff6', cls: 'left', el: [h('h2', 'It dances to whatever you sing'), h('p.lead', 'Varsity ultimate for the Waterloo Warriors, UW Acapella, hip hop and breaking, a garden, and a clarinet that once played first for the province.'), h('p', 'There is a speaker under this dish.'), h('div.btns', playB, listenB)] },
   { w: 1, paper: '#c9d3dc', ink: '#0e151b', cls: 'sky', el: [h('h2', 'A few sharp points'), h('ul.tips', ...tips), h('div.pubs', h('h3', 'In print'), ...C.publications.map(p => h('p', A(p.url, p.title.split(':')[0]), `, ${p.publisher}`)))] },
   { w: .9, paper: '#f3efe9', ink: '#111', cls: 'end', el: [h('h2', 'Now leave it alone and it goes flat'), h('p.mail', A('mailto:' + P.email, P.email)), h('p.row', ...C.links.map(l => A(l.href, l.name)), A(P.resume, 'Résumé'))] },
 ];

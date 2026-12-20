@@ -7,7 +7,7 @@ let P = innerWidth / innerHeight < .8; const $ = n => K.experience.find(e => e.c
 // where things stand: x along the giant, z toward us
 const JOB = [
   { p: .150, x: 122, z: 25, s: 1, k: 'Codédex', t: 'The first house on the path. He helped write the original Python curriculum here, and 100,000+ people have since come through to learn from it.' },
-  { p: .207, x: 98, z: 40, s: -1, k: 'Aviato', t: 'Founding engineer. He gathered news from 20+ sources and taught a model to guess which companies would be bought, right 85% of the time.' },
+  { p: .207, x: 98, z: 40, s: -1, k: 'Aviato', t: 'Founding engineer. He gathered data from 20+ sources and taught a model to guess which companies would be bought, right 85% of the time.' },
   { p: .264, x: 66, z: 21, s: 1, k: 'OPENLANE', t: 'Somebody has to be up when the lights go out. He resolved 100+ critical incidents and automated 10+ deploy pipelines, then slept.' },
   { p: .388, x: 8, z: -11, s: -1, v: [-.28, .94], k: 'Aview', t: 'A noisy house. Video went in, 30+ languages came out, and the pipeline he built ran at 8× the throughput.' },
   { p: .440, x: -11, z: -8, s: 1, k: 'Super.com', t: 'The granary, in the dip. 50+ dbt models built and audited, everything weighed on the way in, and the warehouse cost 20% less to keep.' },
@@ -109,7 +109,7 @@ say(.062, .112, '.l', [h('h2', 'Tread softly'), h('p', 'He studies computer scie
 JOB.forEach(j => say(j.p - .021, j.p + .021, j.s > 0 ? '.l' : '.r', [h('h2', j.k === 'Aview' ? 'Aview' : j.k), h('p.role', when($(j.k))), h('p', j.t)]));
 say(.300, .350, '#stones.l', [h('h2', 'Seven wins'), h('p', 'Somebody has been standing stones in a ring up here. They lean a little. The hill moves.')], { style: { '--m': '1' } });
 const COUNT = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'], S0 = .530, S1 = .650, sp = i => lerp(S0, S1, (i + .5) / 8); K.featured.forEach((p, i) => say(sp(i) - (S1 - S0) / 16, sp(i) + (S1 - S0) / 16, '.sheep', [h('span.num', { 'aria-hidden': 'true' }, COUNT[i]), h('h2', h('a', { href: p.href }, p.title)), h('p', p.blurb + (i === 7 ? ' Still awake?' : ''))], { quick: 1 }));
-let sndBtn; say(.672, .712, '.l', [h('h2', 'The good view'), h('p', 'Varsity ultimate with the Waterloo Warriors, UW Acapella, three dance crews, first clarinet in the Ontario Provincial Honor Band, and a kitchen garden that gets all the sun.'), sndBtn = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => sound() }, 'Stop and listen')]);
+let sndBtn; say(.672, .712, '.l', [h('h2', 'The good view'), h('p', 'Varsity ultimate with the Waterloo Warriors, UW Acapella, three dance crews, first clarinet in the Ontario Provincial Honor Band, and a garden that gets all the sun.'), sndBtn = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => sound() }, 'Stop and listen')]);
 say(.732, .772, '.l', [h('h2', 'Three papers, and some birds'), ...K.publications.map(p => h('a.paper', { href: p.url }, p.title, h('i', `${p.publisher}, ${p.date}`)))]);
 say(.838, .872, '#oh', [h('h2', 'Oh.')], { m: 0 });
 say(.952, 2, '#bye.r', [h('h2', 'You woke him very gently.'), h('a.m', { href: 'mailto:' + K.profile.email }, K.profile.email), h('nav', K.links.map(l => h('a', { href: l.href }, l.name)), h('a', { href: K.profile.resume }, 'Résumé'))]);

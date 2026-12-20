@@ -23,7 +23,7 @@ const sets = [
 ];
 const N = sets.length, main = document.getElementById('m');
 sets.forEach((s, i) => {
-  if (s.id === 'hero') s.in = h('div.in', h('h1', 'Jerry', h('br'), 'Zhu'), h('p.lead', 'Software engineer: data, infra and ML systems. Rub a bow along a metal plate and the sand on top walks to wherever the metal is not moving. He is a bit like that with noise.'));
+  if (s.id === 'hero') s.in = h('div.in', h('h1', 'Jerry', h('br'), 'Zhu'), h('p.lead', 'Software engineer: data, infra and ML systems. Rub a bow along a metal plate and the sand on top walks to wherever the metal is not moving. Good data work is a bit like that.'));
   else if (s.id === 'choir') { s.in = h('div.in', h('h2', 'Small choir'), h('p.lead', 'Eight side projects, each on its own note. Touch one and it will sing.')); s.cap = C.featured.map(f => h('div.cp', A(f.title, f.href), f.blurb)); s.in.append(...s.cap); }
   else if (s.id === 'end') s.in = h('div.in', h('p', h('a.mail', { href: 'mailto:' + C.profile.email }, C.profile.email)), h('p.links', C.links.map(l => A(l.name, l.href)), A('Résumé', C.profile.resume)));
   else s.in = h('div.in', h('h2', s.t), ...s.body());
