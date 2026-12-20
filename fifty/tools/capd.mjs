@@ -1,5 +1,6 @@
 // Capture service for a Mac mini, started by a macq row. One headless browser, two pages at a time, jobs from ~/fifty-spool.
 import puppeteer from 'puppeteer-core'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn, execSync } from 'node:child_process'; import { shot, clip } from './capture.mjs';
+process.chdir(path.join(os.homedir(), 'fifty'));
 if (!/mini/i.test(os.hostname()) && !/mini/i.test(execSync('scutil --get ComputerName').toString())) { console.error('This only runs on a Mac mini.'); process.exit(2); }
 const S = path.join(os.homedir(), 'fifty-spool'), LANES = 2, IDLE = 12 * 60e3; for (const d of ['in', 'out']) fs.mkdirSync(`${S}/${d}`, { recursive: true }); fs.rmSync(S + '/quit', { force: true });
 const exe = execSync('find ~/fifty-chrome -name chrome-headless-shell -type f | head -1', { shell: '/bin/bash' }).toString().trim();

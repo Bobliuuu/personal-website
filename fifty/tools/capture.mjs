@@ -1,6 +1,6 @@
 // The capture routines. They take a browser that already exists; only tools/capd.mjs (on a Mac mini) ever launches one.
-import fs from 'node:fs'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process';
-const base = 'http://localhost:5050', ffmpeg = path.resolve('bin/ffmpeg'), wait = ms => new Promise(r => setTimeout(r, ms));
+import fs from 'node:fs'; import os from 'node:os'; import { spawn, execFileSync } from 'node:child_process';
+const base = 'http://localhost:5050', ffmpeg = os.homedir() + '/fifty/bin/ffmpeg', wait = ms => new Promise(r => setTimeout(r, ms));
 async function open(b, slug, o, say, init) {
   const ctx = await b.createBrowserContext(), p = await ctx.newPage(); await p.setViewport({ width: o.W, height: o.H, deviceScaleFactor: o.mobile ? 2 : 1, isMobile: !!o.mobile, hasTouch: !!o.mobile });
   if (o.reduced) await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
