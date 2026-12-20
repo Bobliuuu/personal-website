@@ -25,7 +25,7 @@ void main(){ vec3 p=position,n=normal; vUv=uv; vId=0.; vCol=vec3(1);
 #ifdef USE_INSTANCING
  vId=fract(float(gl_InstanceID)*.61803+.13);
 #endif
- VERT
+ { VERT }
  vObj=p;
 #ifdef ADIM
  vObj=p*aDim;
@@ -41,23 +41,23 @@ vec3 env(vec3 d,float r){ float s=.5+.5*dot(normalize(d.xz+1e-4),normalize(uSunD
 float ggx(float nh,float a){float a2=a*a;float k=nh*nh*(a2-1.)+1.;return a2/(3.14159*k*k+1e-6);}
 vec3 shade(vec3 alb,vec3 N,vec3 Vw,float rough,float metal,float trans,float ao){
  vec3 F0=mix(vec3(.04),alb,metal); float nv=max(dot(N,Vw),.02),a=rough*rough; vec3 F=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-nv,5.); vec3 df=alb*(1.-metal);
- vec3 R=reflect(-Vw,N); vec3 c=(df*env(N,1.)+env(R,rough)*F*(1.-.35*rough))*ao;
+ vec3 R=reflect(-Vw,N); vec3 am=env(N,1.)*.6+(uZen+uHorS*.5+uHorA*.5)*.28; vec3 c=(df*am*1.35+env(R,rough)*F*(1.-.35*rough))*ao;
  float nl=dot(N,uSunDir); vec3 H=normalize(uSunDir+Vw); float nh=max(dot(N,H),0.); vec3 Fs=F0+(1.-F0)*pow(1.-max(dot(Vw,H),0.),5.);
  c+=uSunCol*(df*(max(nl,0.)+trans*max(-nl*.8+.2,0.))+min(ggx(nh,max(a,.02))*Fs*.25/max(nv,.12),vec3(14.))*max(nl,0.));
- if(uLampI>0.)for(int i=0;i<4;i++){ vec3 l=uLamp[i]-vRel; float d2=dot(l,l); l/=sqrt(d2); float at=uLampI/(d2+60.); float n2=dot(N,l); vec3 h=normalize(l+Vw); c+=vec3(1.,.93,.80)*at*(df*(max(n2,0.)+trans*max(-n2*.8+.15,0.))+min(ggx(max(dot(N,h),0.),max(a,.06))*F0*.25/max(nv,.15),vec3(9.))*max(n2,0.)); }
- c+=uAur*(df*(max(N.y*-.2+.5,0.))+F*.6)*vec3(.12,1.,.42)*(.4+.6*max(-N.z,0.));
+ if(uLampI>0.)for(int i=0;i<4;i++){ vec3 l=uLamp[i]-vRel; float d2=dot(l,l); l/=sqrt(d2); float at=uLampI/(d2+60.); float n2=dot(N,l); vec3 h=normalize(l+Vw); c+=vec3(1.,.95,.86)*at*(df*(max(n2,0.)+trans*max(-n2*.8+.15,0.))+min(ggx(max(dot(N,h),0.),max(a,.06))*F0*.25/max(nv,.15),vec3(9.))*max(n2,0.)); }
+ c+=uAur*(df*.16+F*.9*smoothstep(-.2,.3,R.y)*smoothstep(.7,.3,R.y))*vec3(.14,1.,.45)*(.25+.75*max(-R.z,0.));
  return c; }
-vec3 bump(vec3 N,float h,float k){ vec3 dx=dFdx(vRel),dy=dFdy(vRel); float a=dFdx(h),b=dFdy(h); vec3 r1=cross(dy,N),r2=cross(N,dx); float det=dot(dx,r1); vec3 g=sign(det)*(a*r1+b*r2); return normalize(abs(det)*N-k*g); }
+vec3 bump(vec3 N,float h,float k){ vec3 dx=dFdx(vRel),dy=dFdy(vRel); float a=dFdx(h),b=dFdy(h); vec3 r1=cross(dy,N),r2=cross(N,dx); float det=dot(dx,r1); vec3 g=sign(det)*(a*r1+b*r2); vec3 q=abs(det)*N-k*g; float l=dot(q,q); return l>1e-24&&l<1e24?q/sqrt(l):N; }
 vec3 fog(vec3 c){ float d=length(vRel); vec3 v=vRel/d; return mix(c,env(vec3(v.x,max(v.y,.02),v.z),.4)*.8,1.-exp(-d*uFogD)); }
 `;
 export function lit(o = {}) {
   const m = new THREE.ShaderMaterial({
     uniforms: { ...L, ...(o.uniforms || {}) }, side: o.side ?? THREE.FrontSide, vertexColors: !!o.vertexColors, transparent: !!o.transparent, depthWrite: o.depthWrite ?? true, defines: o.defines || {},
-    vertexShader: litV.replace('VERT', o.vert || '').replace('void main', (o.vertPre || '') + '\nvoid main'),
+    vertexShader: litV.replace('{ VERT }', '{' + (o.vert || '') + '}').replace('void main', (o.vertPre || '') + '\nvoid main'),
     fragmentShader: litLib + (o.pre || '') + /* glsl */`
  void main(){ vec3 N=normalize(vN); vec3 Vw=-normalize(vRel); if(dot(N,Vw)<0.&&${o.side === THREE.DoubleSide ? 'true' : 'false'})N=-N; vec3 alb=vCol*vec3(${(o.color || [1, 1, 1]).map(x => x.toFixed(3))}); float rough=${(o.rough ?? .6).toFixed(3)},metal=${(o.metal ?? 0).toFixed(3)},trans=${(o.trans ?? 0).toFixed(3)},ao=1.,alpha=1.; vec3 em=vec3(0);
  ${o.frag || ''}
- vec3 c=shade(alb,N,Vw,rough,metal,trans,ao)+em; c=${o.nofog ? 'c' : 'fog(c)'}; gl_FragColor=vec4(c,alpha); }` });
+ vec3 c=shade(alb,N,Vw,rough,metal,trans,ao)+em; c=${o.nofog ? 'c' : 'fog(c)'}; if(!(dot(c,c)<1e7))c=vec3(0.); gl_FragColor=vec4(max(c,0.),clamp(alpha,0.,1.)); }` });
   return m;
 }
 const paint = (g, c, f) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), p = g.attributes.position; for (let i = 0; i < n; i++) { const k = f ? f(p.getX(i), p.getY(i), p.getZ(i)) : c; a.set(k, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
@@ -105,7 +105,7 @@ export function makeDisc() {
 }
 
 /* ------------------------------------------------ field */
-export const POLES = [[-30, -26], [30, -30], [-32, 34], [32, 30]], PH = 23;
+export const POLES = [[-25, -62], [24, -62], [-29, 34], [31, 30]], PH = 23;
 const streets = /* glsl */`
 float ln(float x,float w,float aa){return smoothstep(w+aa,w-aa,abs(x));}
 `;
@@ -119,21 +119,21 @@ export function makeGround(city = true) {
  float inF=smoothstep(1.5,-1.5,max(a.x-24.,a.y-56.));
  // turf
  float str=smoothstep(-.1,.1,sin(p.y*.5236)); vec3 grass=mix(vec3(.030,.062,.018),vec3(.046,.088,.024),str)*(.7+.6*n2)*(.75+.5*n3); grass=mix(grass,vec3(.02,.034,.014)*(.6+n1),1.-inF);
- float wear=exp(-dot(p*vec2(.05,.026),p*vec2(.05,.026))); float mud=smoothstep(.62,.40,n1*.7+n2*.42-wear*.30+.04)*smoothstep(90.,50.,max(a.x*1.6,a.y)); 
- vec3 dirt=vec3(.052,.036,.024)*(.45+.9*n2)*(.6+.8*n3); alb=mix(grass,dirt,mud); rough=mix(.75,.42,mud); ao=mix(1.,.65+.35*n3,mud);
+ float wear=exp(-dot(p*vec2(.05,.026),p*vec2(.05,.026))); float mud=smoothstep(.475,.36,n1*.7+n2*.42-wear*.20+.04)*smoothstep(90.,50.,max(a.x*1.6,a.y)); 
+ vec3 dirt=vec3(.030,.022,.016)*(.45+.9*n2)*(.6+.8*n3); alb=mix(grass,dirt,mud); rough=mix(.95,.80,mud); ao=mix(1.,.65+.35*n3,mud);
  float li=max(ln(a.x-18.5,.055,aa)*step(a.y,50.06),max(ln(a.y-50.,.055,aa),ln(a.y-32.,.055,aa))*step(a.x,18.56)); li*=.35+.65*smoothstep(.35,.6,n3*.5+n2*.6); li*=1.-mud*.7; alb=mix(alb,vec3(.62),li*inF);
  float hgt=(n2*.05+n3*.018+n4*.006)*mix(.4,1.4,mud); vec3 Ng=d<60.?bump(N,hgt,1.):N;
- float pud=smoothstep(.505,.545,mud*.55+(1.-n2)*.42-n3*.05)*mud*smoothstep(300.,60.,d);
+ float pud=smoothstep(.635,.665,mud*.55+(1.-n2)*.42-n3*.05)*mud*smoothstep(300.,60.,d);
  N=normalize(mix(Ng,N,pud));
  // streets and town
  if(inF<1.&&d<3000.){ float out1=smoothstep(70.,84.,max(a.x*1.35,a.y)); vec2 q=mat2(.966,.259,-.259,.966)*p; vec2 cs=vec2(118.,74.); vec2 ci=floor(q/cs),cf=(fract(q/cs)-.5)*cs; vec2 e=cs*.5-abs(cf); float rd=min(e.x,e.y); float road=smoothstep(4.6+aa,4.2-aa,rd)*out1; float walk=smoothstep(7.4+aa,7.-aa,rd)*out1*(1.-road);
   vec3 yard=mix(vec3(.022,.038,.016),vec3(.05,.045,.034),smoothstep(.45,.7,vnoise(p*.31)))*(.6+.8*vnoise(p*1.7)); alb=mix(alb,yard,out1); alb=mix(alb,vec3(.13),walk); alb=mix(alb,vec3(.028,.030,.034)*(.8+.4*n2),road); rough=mix(rough,.38,road); ao=mix(ao,1.,out1);
   float dash=ln(rd,.09,aa)*step(.5,fract((e.x<e.y?cf.y:cf.x)*.16)); alb=mix(alb,vec3(.5,.42,.2),dash*road*.7);
-  float s1=e.x<e.y?cf.y:cf.x; float sl=(fract(s1/24.6)-.5)*24.6; float gl=exp(-(sl*sl+(rd-5.)*(rd-5.))*.016); em+=vec3(1.,.60,.26)*gl*out1*uCity*(alb*4.5+.0035);
+  float s1=e.x<e.y?cf.y:cf.x; float sl=(fract(s1/24.6)-.5)*24.6; float gl=exp(-(sl*sl+(rd-5.)*(rd-5.))*.016); em+=vec3(1.,.60,.26)*gl*out1*uCity*(alb*3.2+.002);
   // parking lot by the pitch
  }
- if(pud>.02){ vec3 rn=normalize(vec3((vnoise(p*7.+uT*.6)-.5)*.03,1.,(vnoise(p*7.3-uT*.5)-.5)*.03)); vec3 R=reflect(-Vw,rn); float fr=.03+.97*pow(1.-max(dot(rn,Vw),0.),4.); vec3 rc=env(R,.0); for(int i=0;i<4;i++){ vec3 l=normalize(uLamp[i]-vRel); vec3 rl=R; float az=length(normalize(rl.xz)-normalize(l.xz)); float el=rl.y-l.y; rc+=uLampI*.0012*vec3(1.,.93,.8)*(exp(-az*az*900.-el*el*900.)*26.+exp(-az*az*260.-el*el*14.)*1.3); }
-  float tr=smoothstep(.10,.06,R.y-.035*vnoise(vec2(atan(R.x,R.z)*26.,1.))); rc=mix(rc,vec3(.004,.006,.006),tr*.85); alb=mix(alb,alb*.35,pud); rough=mix(rough,.1,pud); em+=rc*fr*pud; }
+ if(pud>.02){ vec3 rn=normalize(vec3((vnoise(p*7.+uT*.6)-.5)*.03,1.,(vnoise(p*7.3-uT*.5)-.5)*.03)); vec3 R=reflect(-Vw,rn); float fr=.03+.97*pow(1.-max(dot(rn,Vw),0.),4.); vec3 rc=mix(env(R,.0),uZen,.25+.6*smoothstep(.05,.45,R.y)); for(int i=0;i<4;i++){ vec3 l=normalize(uLamp[i]-vRel); vec3 rl=R; float az=length(normalize(rl.xz)-normalize(l.xz)); float el=rl.y-l.y; rc+=uLampI*.0012*vec3(1.,.93,.8)*(exp(-az*az*900.-el*el*900.)*26.+exp(-az*az*260.-el*el*14.)*1.3); }
+  float ra=atan(R.x,-R.z); float tr=smoothstep(.19,.165,R.y+.06-.07*vnoise(vec2(ra*13.,1.))-.02*vnoise(vec2(ra*60.,2.))); vec3 tc=vec3(.012,.018,.007)*uLampI*.0011+uZen*.12; tc+=vec3(1.,.75,.45)*smoothstep(.62,.7,vnoise(vec2(ra*70.,3.)))*smoothstep(.0,.012,R.y)*smoothstep(.05,.03,R.y)*.5*uCity; rc=mix(rc,tc,tr); alb=mix(alb,alb*.35,pud); rough=mix(rough,.1,pud); em+=rc*fr*pud*.8; }
 ` }));
   m.renderOrder = -50; return m;
 }
@@ -142,18 +142,18 @@ export function makeGrass() {
   for (let i = 0; i <= S; i++) { const t = i / S, w = (1 - t * t) * .5 + .01; P.push(-w, t, 0, w, t, 0); if (i < S) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
   blade.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); blade.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 2 ? 1 : 0), 3)); blade.setAttribute('uv', new THREE.Float32BufferAttribute(P.filter((_, i) => i % 3 < 2), 2)); blade.setIndex(I);
   const g = new THREE.InstancedBufferGeometry(); g.index = blade.index; for (const k in blade.attributes) g.setAttribute(k, blade.attributes[k]); const a = new Float32Array(N * 4), b = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) { const r = Math.pow(R(), .62) * 15 + .25, th = R() * 6.2832; a.set([Math.cos(th) * r, Math.sin(th) * r - 3, R() * 6.2832, .035 + R() * .06 + (R() > .93 ? .05 : 0)], i * 4); b.set([R(), R(), R()], i * 3); }
+  for (let i = 0; i < N; i++) { const r = Math.pow(R(), .62) * 15 + .25, th = R() * 6.2832; a.set([Math.cos(th) * r, Math.sin(th) * r - 3, R() * 6.2832, .035 + R() * .085 + (R() > .9 ? .08 : 0)], i * 4); b.set([R(), R(), R()], i * 3); }
   g.setAttribute('aG', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('aR', new THREE.InstancedBufferAttribute(b, 3)); g.instanceCount = N;
   const m = new THREE.Mesh(g, lit({
     side: THREE.DoubleSide, trans: .75, rough: .34, vertPre: noise + 'attribute vec4 aG; attribute vec3 aR; varying float vH;',
-    vert: /* glsl */`float cl=vnoise(aG.xy*.22*1.)*0.+fbm(aG.xy*.22); float wr=exp(-dot(aG.xy*vec2(.05,.026),aG.xy*vec2(.05,.026))); float md=smoothstep(.62,.40,cl*.7+fbm(aG.xy*2.3+7.)*.42-wr*.30+.04); float hh=aG.w*(1.-md*.92)*(.7+.8*vnoise(aG.xy*1.3)); float t=position.y; float ca=cos(aG.z),sa=sin(aG.z); float bend=(.35+aR.x*.8)*hh+sin(uT*1.6+aG.x*1.3+aG.y*.9)*.006; vec3 q=vec3(position.x*(.0035+.004*aR.y),t*hh,t*t*bend); p=vec3(ca*q.x+sa*q.z+aG.x,q.y,-sa*q.x+ca*q.z+aG.y); n=normalize(vec3(sa,.5,ca)); vH=t; vCol=mix(vec3(.045,.085,.02),vec3(.15,.2,.05),t*.7+aR.z*.3)*(aR.y>.9?vec3(1.7,1.25,.8):vec3(1.)); vId=aR.x;`,
+    vert: /* glsl */`float cl=vnoise(aG.xy*.22*1.)*0.+fbm(aG.xy*.22); float wr=exp(-dot(aG.xy*vec2(.05,.026),aG.xy*vec2(.05,.026))); float md=smoothstep(.475,.36,cl*.7+fbm(aG.xy*2.3+7.)*.42-wr*.20+.04); float hh=aG.w*(1.-md*.94)*(1.+1.1*smoothstep(4.,1.2,length(aG.xy-vec2(0.,1.))))*(.7+.8*vnoise(aG.xy*1.3)); float t=position.y; float ca=cos(aG.z),sa=sin(aG.z); float bend=(.35+aR.x*.8)*hh+sin(uT*1.6+aG.x*1.3+aG.y*.9)*.006; vec3 q=vec3(position.x*(.0035+.004*aR.y),t*hh,t*t*bend); p=vec3(ca*q.x+sa*q.z+aG.x,q.y,-sa*q.x+ca*q.z+aG.y); n=normalize(vec3(sa,.5,ca)); vH=t; vCol=mix(vec3(.04,.085,.02),vec3(.22,.30,.07),t*.7+aR.z*.3)*(aR.y>.9?vec3(1.7,1.25,.8):vec3(1.)); vId=aR.x;`,
     pre: 'varying float vH;', frag: 'ao=.25+.75*vH; trans*=vH;' })); m.frustumCulled = false; return m;
 }
 export function makePoles() {
   const gs = [], lens = [];
   gs.push(cyl(.16, .3, PH, 12, 0, PH / 2, 0, [.35, .36, .38])); gs.push(box(.7, .5, .7, 0, .25, 0, [.4, .4, .38]));
   for (let i = 0; i < 26; i++) gs.push(box(.5, .03, .03, 0, 2 + i * .8, .2, [.3, .3, .32]));
-  for (let r = 0; r < 3; r++) { const y = PH - .4 + r * 1.15; gs.push(box(5.6, .12, .14, 0, y, 0, [.3, .31, .33])); for (let i = 0; i < 5; i++) { const x = (i - 2) * 1.12; const h = cyl(.43, .24, .42, 20, 0, 0, 0, [.22, .23, .25]); h.rotateX(Math.PI / 2 + .42).translate(x, y - .18, .32); gs.push(h); const fin = new THREE.TorusGeometry(.44, .035, 6, 24); fin.rotateX(.42).translate(x, y - .26, .51); gs.push(paint(fin, [.5, .5, .5])); gs.push(box(.05, .34, .05, x, y - .1, .12, [.3, .3, .3])); const l = new THREE.CircleGeometry(.40, 24); l.rotateX(.42).translate(x, y - .255, .505); lens.push(l); } }
+  for (let r = 0; r < 3; r++) { const y = PH - .4 + r * 1.15; gs.push(box(5.6, .12, .14, 0, y, 0, [.3, .31, .33])); for (let i = 0; i < 5; i++) { const x = (i - 2) * 1.12; const h = cyl(.43, .24, .42, 20, 0, 0, 0, [.22, .23, .25]); h.rotateX(Math.PI / 2 + .42).translate(x, y - .18, .32); gs.push(h); const fin = new THREE.TorusGeometry(.44, .035, 6, 24); fin.rotateX(.42).translate(x, y - .26, .51); gs.push(paint(fin, [.5, .5, .5])); gs.push(box(.05, .34, .05, x, y - .1, .12, [.3, .3, .3])); const l = new THREE.CircleGeometry(.40, 24); l.rotateX(.42).translate(x, y - .275, .535); lens.push(l); } }
   for (const s of [-1, 1]) { const b = box(.08, 2.6, .08, s * 2.2, PH + .75, -.05, [.3, .3, .32]); gs.push(b); }
   gs.push(box(5.4, .06, .8, 0, PH - 1.15, -.35, [.2, .2, .22])); for (let i = 0; i < 7; i++) gs.push(cyl(.02, .02, 1, 5, -2.7 + i * .9, PH - .65, -.74, [.6, .5, .12])); gs.push(box(5.4, .03, .03, 0, PH - .15, -.74, [.6, .5, .12]));
   const G = merge(gs), LG = merge(lens), grp = new THREE.Group();
@@ -185,21 +185,23 @@ export function makeTown() {
   const win = (w, h, fw, fh) => /* glsl */`if(abs(N.y)<.3){ vec3 an=abs(N); float u=dot(vObj,vec3(N.z,0.,-N.x)*1.); vec2 g=vec2(u/${w},vObj.y/${h}); vec2 id=floor(g),fr=fract(g)-.5; float h=hash13(vec3(id,vId*91.+floor(dot(N,vec3(3.,0.,7.))*2.))); float w=step(abs(fr.x),${fw})*step(abs(fr.y),${fh}); `;
   grp.add(inst(house, lit({ vertexColors: true, defines: { ADIM: 1 }, rough: .8, pre: 'uniform float uLit;', uniforms: { uLit }, frag: win('2.6', '2.7', '.2', '.26') + ` w*=step(vObj.y,5.2); alb*=.8+.3*step(.5,fract(vObj.y*4.)); alb=mix(alb,vec3(.03),w); rough=mix(rough,.1,w); em+=w*step(.58,h)*uLit*mix(vec3(1.,.62,.28),vec3(.9,.85,.7),fract(h*7.))*(1.1+.9*fract(h*13.)); } else { alb*=.7+.5*step(.5,fract(vObj.z*1.4))*.4+.3*vnoise(vObj.xz*3.); }` }), houses));
   grp.add(inst(merge([box(1, 1, 1, 0, .5, 0), box(1.02, .03, 1.02, 0, 1.0, 0, [.7, .7, .7])]), lit({ vertexColors: true, defines: { ADIM: 1 }, rough: .7, pre: 'uniform float uLit;', uniforms: { uLit }, frag: win('1.9', '3.3', '.36', '.28') + ` float fl=hash13(vec3(id.y,vId*31.,floor(id.x/4.))); alb=mix(alb,vec3(.025,.03,.035),w); rough=mix(rough,.08,w); em+=w*step(.50,fl*.6+h*.4)*uLit*mix(vec3(1.,.78,.5),vec3(.75,.9,1.),step(.7,fl))*(.6+1.1*h); } else { float gv=vnoise(vObj.xz*.7); alb=vec3(.10)*(.6+.8*gv); vec2 c=abs(fract(vObj.xz*.11)-.5); if(hash12(floor(vObj.xz*.11)+vId)>.72)alb=mix(alb,vec3(.3),step(max(c.x,c.y),.22)); }` }), blocks));
-  // tree: lumpy crown made of displaced shells
-  const R2 = rng(5), crown = []; for (let i = 0; i < 7; i++) { const s = 1.4 + R2() * 1.3, b = new THREE.IcosahedronGeometry(s, 3), pp = b.attributes.position; for (let k = 0; k < pp.count; k++) { const v = V().fromBufferAttribute(pp, k), n = Math.sin(v.x * 5.1 + i) * Math.sin(v.y * 4.7 + 2) * Math.sin(v.z * 5.3 + 1) + .5 * Math.sin(v.x * 11) * Math.sin(v.z * 12 + v.y * 9); v.multiplyScalar(1 + n * .16); pp.setXYZ(k, v.x, v.y, v.z); } b.translate((R2() - .5) * 3.6, 4.2 + R2() * 4, (R2() - .5) * 3.6); b.computeVertexNormals(); crown.push(paint(b, [1, 1, 1])); }
+  // tree: lumpy crown made of displaced shells; full detail only round the pitch
+  for (const [det, list] of [[3, trees.slice(-230)], [1, trees.slice(0, -230)]]) {
+  const R2 = rng(5), crown = []; for (let i = 0; i < (det > 1 ? 7 : 5); i++) { const s = 1.4 + R2() * 1.3; let b = new THREE.IcosahedronGeometry(s, det); b.deleteAttribute('normal'); b.deleteAttribute('uv'); b = BGU.mergeVertices(b); b.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(b.attributes.position.count * 2), 2)); const pp = b.attributes.position; for (let k = 0; k < pp.count; k++) { const v = V().fromBufferAttribute(pp, k), n = Math.sin(v.x * 5.1 + i) * Math.sin(v.y * 4.7 + 2) * Math.sin(v.z * 5.3 + 1) + .5 * Math.sin(v.x * 11) * Math.sin(v.z * 12 + v.y * 9); v.multiplyScalar(1 + n * .16); pp.setXYZ(k, v.x, v.y, v.z); } b.translate((R2() - .5) * 3.6, 4.2 + R2() * 4, (R2() - .5) * 3.6); b.computeVertexNormals(); crown.push(paint(b, [1, 1, 1])); }
   crown.push(cyl(.14, .26, 5, 7, 0, 2.5, 0, [.8, .6, .45])); const tg = merge(crown);
-  const tm = inst(tg, lit({ vertexColors: true, rough: .85, trans: .25, frag: `float n=vnoise(vObj*4.3),n2=vnoise(vObj*11.); alb*=mix(vec3(.028,.045,.016),vec3(.085,.085,.022),vId)*(.35+1.1*n*n2+.35*n); N=bump(N,n*.25+n2*.1,1.); ao=smoothstep(1.,9.,vObj.y)*.8+.2;` }), trees.map(([x, z, s]) => ({ x, z, r: x * 7, sx: s, sy: s * (1 + (x * 13 % 1) * .2), sz: s }))); grp.add(tm);
+  const tm = inst(tg, lit({ vertexColors: true, rough: .85, trans: .25, frag: `float n=vnoise(vObj*4.3),n2=vnoise(vObj*11.); alb*=mix(vec3(.028,.045,.016),vec3(.085,.085,.022),vId)*(.35+1.1*n*n2+.35*n); float n3=vnoise(vObj*31.); alb*=.45+1.1*n3; N=bump(N,n*.25+n2*.1+n3*.05,1.); ao=smoothstep(1.,9.,vObj.y)*.75+.2; trans=.25*n3;` }), list.map(([x, z, s]) => ({ x, z, r: x * 7, sx: s, sy: s * (1 + (x * 13 % 1) * .2), sz: s }))); grp.add(tm);
+  }
   return grp;
 }
 export const uLit = { value: 1 };
 
 /* ------------------------------------------------ geese */
-export function makeGeese(n = 17) {
-  const br = [.20, .145, .10], dk = [.018, .016, .015], wh = [.78, .75, .68], parts = [];
-  parts.push(tube(curve([[0, .02, .62], [0, .03, .46], [0, 0, .2], [0, -.02, -.05], [0, .0, -.25], [0, .035, -.38]], 26), Array.from({ length: 27 }, (_, i) => { const t = i / 26, r = .145 * Math.pow(Math.sin(Math.PI * clamp(t * .93 + .07)), .62) * (1 - .25 * t) + .012; return [r, r * .95]; }), 18, (t, c, k) => t < .10 ? dk : t < .2 ? wh : k < -.2 ? [.5, .45, .38] : br));
+export function makeGeese(n = 13) {
+  const br = [.27, .20, .145], dk = [.018, .016, .015], wh = [.78, .75, .68], parts = [];
+  parts.push(tube(curve([[0, .02, .62], [0, .03, .46], [0, 0, .2], [0, -.02, -.05], [0, .0, -.25], [0, .035, -.38]], 26), Array.from({ length: 27 }, (_, i) => { const t = i / 26, r = .150 * Math.pow(Math.sin(Math.PI * clamp(t * .955 + .004)), .66) * (1 - .22 * t) + .010; return [r, r * .95]; }), 18, (t, c, k) => t < .10 ? dk : t < .2 ? wh : k < -.2 ? [.5, .45, .38] : br));
   parts.push(tube(curve([[0, .02, -.30], [0, .055, -.44], [0, .10, -.62], [0, .135, -.82], [0, .15, -.94]], 18), Array.from({ length: 19 }, (_, i) => lerp(.075, .034, smooth(0, 8, i)) + (i > 14 ? .014 * Math.sin((i - 14) / 4 * 3.14) : 0)), 12, t => t < .06 ? br : dk));
   parts.push(tube(curve([[0, .15, -.90], [0, .165, -.97], [0, .155, -1.03], [0, .14, -1.08], [0, .13, -1.15]], 14), [.034, .044, .05, .052, .05, .047, .042, .036, .029, .024, .02, .018, .015, .011, .004].map(r => [r * .85, r]), 12, (t, c, k) => t > .55 ? [.01, .01, .01] : k < .35 && t > .12 && t < .42 && Math.abs(c) > .1 ? wh : dk));
-  const tail = new THREE.ConeGeometry(.12, .24, 9, 1).scale(1, 1, .16).rotateX(Math.PI / 2 * 1).translate(0, .02, .70); parts.push(paint(tail.rotateX(0), dk));
+  const tail = new THREE.ConeGeometry(.115, .30, 12, 1).scale(1, 1, .14).rotateX(-Math.PI / 2).translate(0, .028, .68); parts.push(paint(tail, null, (x, y, z) => z > .7 ? dk : [.10, .09, .08]));
   const body = merge(parts);
   // wings: cambered grid with scalloped flight feathers
   const P = [], C = [], U = [], I = [], nx = 34, nz = 8; for (const s of [-1, 1]) { const base = P.length / 3; for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { const u = i / nx, v = j / nz, span = u * .86, sweep = -.10 * Math.sin(u * 2.2) + .30 * u * u, lead = -.20 + sweep, chord = (.36 - .10 * u) * Math.pow(1 - Math.pow(u, 5), .5) + .015, fing = v === 1 ? (u > .45 ? .07 * Math.abs(Math.sin(u * nx * 1.5708)) * u : .018 * Math.abs(Math.sin(u * nx * 1.57))) : 0; P.push(s * (.07 + span), .055 + .045 * Math.sin(v * 3.14) * (1 - u * .5) + .02 * Math.sin(u * 3.14), lead + chord * v - fing * -1 * -1); U.push(u, v); const bar = .75 + .35 * ((i * 3 + j * 5) % 4) / 4; C.push(...(v > .55 ? [.045 * bar, .038 * bar, .032 * bar] : [.23 * bar, .17 * bar, .12 * bar])); if (i < nx && j < nz) { const a = base + i * (nz + 1) + j, b = a + nz + 1; I.push(...(s > 0 ? [a, a + 1, b, b, a + 1, b + 1] : [a, b, a + 1, b, b + 1, a + 1])); } } }
@@ -223,7 +225,7 @@ export function makePlane() {
 /** A long ribbon with soft noisy edges: contrails, jet streaks. */
 export function makeTrail(len, w, seed) {
   const g = new THREE.PlaneGeometry(1, len, 1, 60).translate(0, -len / 2, 0).rotateX(-Math.PI / 2).scale(1, 1, 1); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.abs(p.getZ(i)));
-  return new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...L, uA: { value: 1 }, uW: { value: w }, uS: { value: seed }, uLen: { value: len } }, vertexShader: `varying vec2 q;varying vec3 vR;uniform float uW,uLen;void main(){float l=position.z/uLen;q=vec2(position.x*2.,position.z);vec4 w=modelMatrix*vec4(0.,0.,position.z,1.);vec3 ax=normalize(mat3(modelMatrix)*vec3(0.,0.,1.));vec3 v=normalize(w.xyz-cameraPosition);vec3 s=normalize(cross(ax,v));w.xyz+=s*position.x*uW*(1.+l*9.);vR=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: noise + `varying vec2 q;varying vec3 vR;uniform float uA,uS,uT,uLen;uniform vec3 uSunCol,uZen,uHorS,uSunDir;void main(){float l=q.y/uLen;float n=fbm(vec3(q.x*1.6+uS,q.y*.13-uT*2.,uS+l*3.));float e=smoothstep(1.,.15,abs(q.x)+(.75-n)*1.1);float a=e*smoothstep(0.,.015,l)*pow(1.-l,1.3)*uA;float f=pow(max(dot(normalize(vR),uSunDir),0.),6.);gl_FragColor=vec4(uSunCol*(.16+.5*f)*(.6+n*.7)+uZen*.8+uHorS*.35,a*.85);}` }));
+  return new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...L, uA: { value: 1 }, uW: { value: w }, uS: { value: seed }, uLen: { value: len } }, vertexShader: `varying vec2 q;varying vec3 vR;uniform float uW,uLen;void main(){float l=position.z/uLen;q=vec2(position.x*2.,position.z);vec4 w=modelMatrix*vec4(0.,0.,position.z,1.);vec3 ax=normalize(mat3(modelMatrix)*vec3(0.,0.,1.));vec3 v=normalize(w.xyz-cameraPosition);vec3 s=normalize(cross(ax,v)+1e-5);w.xyz+=s*position.x*uW*(1.+l*9.);vR=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: noise + `varying vec2 q;varying vec3 vR;uniform float uA,uS,uT,uLen;uniform vec3 uSunCol,uZen,uHorS,uSunDir;void main(){float l=clamp(q.y/uLen,0.,.999);float n=fbm(vec3(q.x*1.6+uS,q.y*.13-uT*2.,uS+l*3.));float e=smoothstep(1.,.15,abs(q.x)+(.75-n)*1.1);float a=e*smoothstep(0.,.015,l)*pow(1.-l,1.3)*uA;float f=pow(max(dot(normalize(vR),uSunDir),0.),6.);gl_FragColor=vec4(uSunCol*(.16+.5*f)*(.6+n*.7)+uZen*.8+uHorS*.35,a*.85);}` }));
 }
 
 /* ------------------------------------------------ weather balloon */
@@ -271,7 +273,7 @@ export function makeHand() {
 /* ------------------------------------------------ droplets off the rim */
 export function makeSpray(n = 260) {
   const R = rng(12), g = new THREE.InstancedBufferGeometry(), b = new THREE.IcosahedronGeometry(1, 2); g.setAttribute('position', b.attributes.position); g.setAttribute('normal', b.attributes.normal); g.setAttribute('uv', b.attributes.uv); const a = new Float32Array(n * 4), c = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) { const th = R() * 6.2832, sp = .5 + R() * 1.6; a.set([Math.cos(th), Math.sin(th), sp, R()], i * 4); c.set([R() * 1.0, .0007 + Math.pow(R(), 4) * .0062, R() < .30 ? 1 : 0, R()], i * 4); }
+  for (let i = 0; i < n; i++) { const th = R() * 6.2832, sp = .5 + R() * 1.6; a.set([Math.cos(th), Math.sin(th), sp, R()], i * 4); c.set([R() * 1.0, .0005 + Math.pow(R(), 5) * .0026, R() < .30 ? 1 : 0, R()], i * 4); }
   g.setAttribute('aA', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('aB', new THREE.InstancedBufferAttribute(c, 4)); g.instanceCount = n;
   const m = new THREE.Mesh(g, lit({ rough: .05, nofog: true, uniforms: { uAmt: { value: 1 }, uTilt: { value: new THREE.Matrix3() } }, vertPre: 'attribute vec4 aA,aB; uniform float uAmt; uniform mat3 uTilt; varying float vM;', pre: 'varying float vM;', vert: /* glsl */`float ti=fract(uT*.16+aB.x); float tt=ti*1.5; vec3 o=uTilt*(vec3(aA.x,0.,aA.y)*.137+vec3(aA.x-aA.y*.9,.1*(aA.w-.5),aA.y+aA.x*.9)*aA.z*tt*.42); o.y-=.36*tt*tt; float s=aB.y*uAmt*smoothstep(0.,.03,ti)*smoothstep(1.,.8,ti); vM=aB.z; p=position*s*(aB.z>.5?1.+.5*sin(position*3.+aB.w*20.):vec3(1.))+o;`, frag: 'if(vM>.5){alb=vec3(.07,.045,.028);rough=.5;}else{ vec3 rf=refract(-Vw,N,.75); alb=vec3(.02); em=env(rf,.1)*.75; for(int i=0;i<4;i++){ float k=max(dot(normalize(uLamp[i]-vRel),rf),0.); em+=uLampI*.0016*pow(k,30.)*vec3(1.,.93,.8); } }' })); m.frustumCulled = false; return m;
 }

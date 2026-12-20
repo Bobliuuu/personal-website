@@ -72,7 +72,7 @@ const G = ['#2f5a2c', '#4d7c35', '#6f9a44', '#8fb35a'];
 // the one under the big bell: tall, generous, coral flowers
 export function grandiflora() {
   const P = new Plant(11);
-  for (let i = 0; i < 46; i++) { const a = Math.PI + (i / 45) * Math.PI + P.rr(-.1, .1), R = radial(a), o = R.clone().multiplyScalar(P.rr(.25, .75)), st = bend(o, Y.clone().addScaledVector(R, .12), P.rr(.3, 1.9), 6, v => { v.x += P.rr(-.05, .05); }); P.tube(st, .016, .01, 0, .3, '#3c4d24', '#55753a', 5); P.leaf(st.at(-1), V(P.rr(-.7, .7), 1, P.rr(.0, .5)).normalize(), V(0, .2, 1), P.rr(.6, .95), P.rr(.15, .22), { t: .15 + i * .008, c0: '#173a20', c1: i % 3 ? '#2f6134' : '#4b8040', curl: P.rr(.6, 1.3), wave: .9, segs: 9, fold: .2 }); }
+  for (let i = 0; i < 74; i++) { const a = Math.PI + (i / 73) * Math.PI + P.rr(-.1, .1), R = radial(a), o = R.clone().multiplyScalar(P.rr(.25, .75)), st = bend(o, Y.clone().addScaledVector(R, .12), P.rr(.3, 2.3), 6, v => { v.x += P.rr(-.05, .05); }); P.tube(st, .016, .01, 0, .3, '#3c4d24', '#55753a', 5); P.leaf(st.at(-1), V(P.rr(-.7, .7), 1, P.rr(.0, .5)).normalize(), V(0, .2, 1), P.rr(.6, .95), P.rr(.15, .22), { t: .1 + i * .006, c0: '#10301b', c1: i % 3 ? '#2f6134' : '#4b8040', curl: P.rr(.6, 1.3), wave: .9, segs: 9, fold: .2 }); }
   for (let i = 0; i < 9; i++) {
     const a = i * 2.4, L = i ? P.rr(1.5, 2.35) : 2.5, pts = bend(radial(a).multiplyScalar(.12), radial(a).multiplyScalar(i ? .42 : .06).add(Y), L, 16, (v, u) => { v.addScaledVector(radial(a), .035 - u * .05); v.x += P.rr(-.04, .04); v.z += P.rr(-.04, .04); });
     P.tube(pts, .03, .011, 0, .6, '#4c5b2c', '#6d8f45');
@@ -123,7 +123,7 @@ export function spiral() {
 // a flower, inside of which is the flower
 export function nested() {
   const P = new Plant(5), st = bend(V(0, 0, 0), V(.1, 1, 0), .72, 12, (v, u) => v.x -= .03 * u); P.tube(st, .026, .016, 0, .4, '#56683a', '#89a860'); const t = st.at(-1);
-  for (let i = 0; i < 8; i++) { const a = i * 2.4; P.leaf(along(st, .06 + i * .05), radial(a).addScaledVector(Y, .7).normalize(), Y, .46, .085, { t: .05 + i * .025, curl: 1.1, c0: '#33604a', c1: '#6da27c', segs: 9 }); }
+  for (let i = 0; i < 8; i++) { const a = i * 2.4; P.leaf(along(st, .06 + i * .05), radial(a).addScaledVector(Y, .7).normalize(), Y, .3, .065, { t: .05 + i * .025, curl: 1.1, c0: '#33604a', c1: '#6da27c', segs: 9 }); }
   const ax = V(0, .85, .5).normalize(); for (let k = 0; k < 5; k++) { const R = .5 * .68 ** k, b = t.clone().addScaledVector(ax, .34 * (1 - .68 ** k)); P.flower(b, ax, R, 6, { open: 1.2 - k * .1, curl: .75, tw: k * .52, t: .42 + k * .1, c0: ['#e9e2f4', '#b9a6e6', '#7f6cd0', '#5546b0', '#ffcf5a'][k], c1: ['#ffffff', '#e2d6ff', '#b4a2f0', '#8f7ae0', '#fff0b4'][k], w: .4, wave: .3 }); if (k < 4) P.tube([b, b.clone().addScaledVector(ax, R * .3)], .012 * .7 ** k, .009 * .7 ** k, .45 + k * .1, .5 + k * .1, '#c3d69a'); } return P;
 }
 // bonsai: a full tree at a tenth of the size

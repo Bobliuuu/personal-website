@@ -48,14 +48,14 @@ export const tube = (pts, r, seg = 40, rad = 8) => new THREE.TubeGeometry(new TH
 /** Trace a glyph to shapes. Returns centred geometry of height 1 (cap) plus its width. */
 export function glyph(ch, font, opt) {
   const S = 220, c = document.createElement('canvas'); c.width = c.height = S * 1.5; const x = c.getContext('2d', { willReadFrequently: true }); x.font = `${S}px ${font}`; x.textBaseline = 'alphabetic'; x.fillText(ch, S * .2, S * 1.15);
-  const W = c.width, d = x.getImageData(0, 0, W, W).data, a = (i, j) => d[(j * W + i) * 4 + 3] / 255 - .5, segs = new Map(), key = p => Math.round(p[0] * 64) + '_' + Math.round(p[1] * 64);
+  const W = c.width, d = x.getImageData(0, 0, W, W).data, a = (i, j) => d[(j * W + i) * 4 + 3] / 255 - .5, segs = new Map();
   for (let j = 0; j < W - 1; j++) for (let i = 0; i < W - 1; i++) {
     const v = [a(i, j), a(i + 1, j), a(i + 1, j + 1), a(i, j + 1)], m = v.reduce((s, q, k) => s | (q > 0) << k, 0); if (!m || m === 15) continue;
-    const e = k => { const n = (k + 1) % 4, t = v[k] / (v[k] - v[n]), A = [[0, 0], [1, 0], [1, 1], [0, 1]]; return [i + A[k][0] + (A[n][0] - A[k][0]) * t, j + A[k][1] + (A[n][1] - A[k][1]) * t]; };
+    const id = k => k === 0 ? 'h' + i + '_' + j : k === 2 ? 'h' + i + '_' + (j + 1) : k === 3 ? 'v' + i + '_' + j : 'v' + (i + 1) + '_' + j; const e = k => { const n = (k + 1) % 4, t = v[k] / (v[k] - v[n]), A = [[0, 0], [1, 0], [1, 1], [0, 1]]; return [i + A[k][0] + (A[n][0] - A[k][0]) * t, j + A[k][1] + (A[n][1] - A[k][1]) * t]; };
     const ins = [], out = []; for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; if (v[k] > 0 && v[n] <= 0) out.push(k); if (v[k] <= 0 && v[n] > 0) ins.push(k); }
-    ins.forEach((k, q) => { const A = e(k), B = e(out[q]); segs.set(key(A), [A, B]); });
+    ins.forEach((k, q) => { segs.set(id(k), [e(k), e(out[q]), id(out[q])]); });
   }
-  const loops = []; while (segs.size) { const [k0, s0] = segs.entries().next().value; const L = [s0[0]]; let s = s0; segs.delete(k0); for (; ;) { L.push(s[1]); const k = key(s[1]), nx = segs.get(k); if (!nx) break; segs.delete(k); s = nx; } if (L.length > 12) loops.push(rdp(L, .28)); }
+  const loops = []; while (segs.size) { const [k0, s0] = segs.entries().next().value; const L = [s0[0]]; let s = s0; segs.delete(k0); for (; ;) { L.push(s[1]); const k = s[2], nx = segs.get(k); if (!nx) break; segs.delete(k); s = nx; } if (L.length > 12) loops.push(rdp(L, .28)); }
   const area = L => L.reduce((s, p, i) => { const q = L[(i + 1) % L.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; loops.flat().forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
   const k = 1 / (y1 - y0), map = L => L.map(p => new THREE.Vector2((p[0] - (x0 + x1) / 2) * k, -(p[1] - (y0 + y1) / 2) * k)), big = Math.sign(area(loops.slice().sort((p, q) => Math.abs(area(q)) - Math.abs(area(p)))[0]));

@@ -20,7 +20,7 @@ p{line-height:1.45;font-size:clamp(16px,1.3vw,21px);text-wrap:pretty}
 #sole::before,#hero::before{content:'';position:absolute;inset:auto 0 0;height:46vh;background:linear-gradient(transparent,rgb(2 12 10/.72) 55%,rgb(2 12 10/.8))}#hero::before{height:26vh;opacity:.7}#drops h2{position:absolute;left:5vw;top:8vh;font-size:clamp(38px,4.4vw,72px);text-shadow:0 1px 14px rgb(4 18 22/.75)}
 .drop{position:absolute;left:0;top:0;width:17em;margin-left:-8.5em;padding:.6em 1em 1.4em;background:radial-gradient(closest-side,rgb(3 14 16/.62),rgb(3 14 16/.35) 55%,transparent);text-align:center;text-shadow:0 1px 10px rgb(4 18 22),0 0 3px rgb(4 18 22/.9);font-size:clamp(15px,1.16vw,18px);line-height:1.35;will-change:transform}
 .drop a{font:800 clamp(32px,2.8vw,46px)/1 "Saira Extra Condensed";text-decoration:none;display:inline-block;margin-bottom:.15em}.drop a:hover{color:#ffd05a}
-.job{position:absolute;max-width:33em;bottom:9vh;left:5vw;text-shadow:0 1px 12px rgb(4 18 22/.9);visibility:hidden}
+.job{position:absolute;max-width:min(44em,50vw);bottom:9vh;left:5vw;text-shadow:0 1px 12px rgb(4 18 22/.9);visibility:hidden}
 .job.r{left:auto;right:5vw}
 .job h3{font-size:clamp(34px,3.6vw,60px);margin-bottom:.12em}.job .when{font-style:italic;margin-bottom:.7em;font-size:clamp(16px,1.26vw,20px)}.job::before{content:'';position:absolute;inset:-22% -18%;z-index:-1;background:radial-gradient(closest-side,rgb(3 14 12/.66),rgb(3 14 12/.4) 60%,transparent)}
 .job li{margin:.4em 0 0 1.05em;line-height:1.4;font-size:clamp(15.5px,1.26vw,20px)}.job ul{padding:0;list-style:"/ "}

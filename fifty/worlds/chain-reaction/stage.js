@@ -103,7 +103,7 @@ export class Stage {
     this.mF = pass(dep + `uniform float bloom,expo,vig,grain,sat,contrast,fade;uniform vec3 lift,gain,fadeC;${hash}
       vec3 film(vec3 x){x=max(x,0.);vec3 a=x*(x*2.43+.035),b=x*(x*2.35+.60)+.13;return clamp(a/b,0.,1.);}
       ${o.finish ?? 'vec3 finish(vec3 c,vec2 uv){return c;}'}
-      void main(){vec4 B=texture2D(tB,vUv);vec3 c=texture2D(tC,vUv).rgb;float A=0.;for(int y=-1;y<=2;y++)for(int x=-1;x<=2;x++)A+=texture2D(tA,vUv+(vec2(x,y)-.5)*px).r/16.;c*=mix(1.,A,ao);c=mix(c,B.rgb,smoothstep(.6,1.7,B.a));c+=texture2D(src,vUv).rgb*bloom;vec2 q=(vUv-.5)*vec2(min(asp,1.4),1.);c*=1.-vig*smoothstep(.1,.95,dot(q,q)*2.);c=finish(c,vUv);c=film(c*expo*gain+lift);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=mix(vec3(.5),pow(c,vec3(.4545)),contrast);c+=(hash13(vec3(gl_FragCoord.xy,fract(time)*91.))-.5)*grain*(1.-l*.6);c=mix(c,fadeC,fade);gl_FragColor=vec4(c,1.);}`, this.u);
+      void main(){vec4 B=texture2D(tB,vUv);vec3 c=texture2D(tC,vUv).rgb;float A=0.;for(int y=-1;y<=2;y++)for(int x=-1;x<=2;x++)A+=texture2D(tA,vUv+(vec2(x,y)-.5)*px).r/16.;c*=mix(1.,A,ao);c=mix(c,B.rgb,smoothstep(1.,2.4,B.a));c+=texture2D(src,vUv).rgb*bloom;vec2 q=(vUv-.5)*vec2(min(asp,1.4),1.);c*=1.-vig*smoothstep(.1,.95,dot(q,q)*2.);c=finish(c,vUv);c=film(c*expo*gain+lift);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=mix(vec3(.5),pow(c,vec3(.4545)),contrast);c+=(hash13(vec3(gl_FragCoord.xy,fract(time)*91.))-.5)*grain*(1.-l*.6);c=mix(c,fadeC,fade);gl_FragColor=vec4(c,1.);}`, this.u);
     addEventListener('resize', () => this.size()); this.size(); this.hot = []; this.links = o.links ?? document.body.appendChild(h('div.hots'));
   }
   size() {

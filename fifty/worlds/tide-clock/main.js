@@ -120,8 +120,8 @@ function frame(t, dt) {
   u.uWet.value = Math.max(damp(u.uWet.value, shore + .6, shore + .6 > u.uWet.value ? 12 : .35, dt), rest + lerp(.9, 5.2, inJobs)); u.uWash.value = smooth(1.5, 6, td);
   // --- ink
   const tw = textW(), heroOn = 1 - smooth(.10, .15, s); let jb = null; for (const j of JOBS) if (s > j.s - .0285 && s < j.s + .0285) jb = j;
-  if (heroOn > 0) { u.uRectA.value.set(...(tall ? [-1.24, 1.25, 5.3, 2.2] : [-2.38, 1.5, 5.0, 1.72])); u.uRowA.value.set(0, 2 / ROWS); u.uInk.value.x = heroOn; }
-  else if (s > .48 && s < .62) { const w = tall ? 4.3 : 5.7; u.uRectA.value.set(78.5 - (tall ? 1.15 : w * .5), 2.0, w, w / 8 * (tall ? 1.8 : 1.6)); u.uRowA.value.set(7 / ROWS, 1 / ROWS); u.uInk.value.x = smooth(.49, .505, s); } else u.uInk.value.x = 0;
+  if (heroOn > 0) { u.uRectA.value.set(...(tall ? [-.93, .75, 4.9, 2.3] : [-2.38, 1.5, 5.0, 1.72])); u.uRowA.value.set(0, 2 / ROWS); u.uInk.value.x = heroOn; }
+  else if (s > .48 && s < .62) { const w = tall ? 3.3 : 5.7; u.uRectA.value.set(78.5 - (tall ? .98 : w * .5), 2.0, w, w / 8 * (tall ? 1.8 : 1.6)); u.uRowA.value.set(7 / ROWS, 1 / ROWS); u.uInk.value.x = smooth(.49, .505, s); } else u.uInk.value.x = 0;
   if (jb) { u.uRectB.value.set(jb.x - (tall ? 1.66 : 4.55), tall ? -.15 : -.1, tw, tw / 8); u.uRowB.value.set((2 + jb.i) / ROWS, 1 / ROWS); u.uInk.value.y = 1; } else u.uInk.value.y = 0;
   // --- furniture of the beach
   u.uProps.value.set(s < .15 ? 3.9 : s < .48 ? 6.0 : s < .7 ? 4.4 : 1.2, fadeFor(s, .17, .21, .43, .46), 0, 0); u.uSteps.value.set(tall ? 102.3 : 104.4, tall ? 2.6 : 2.9, fadeFor(s, .74, .76, .93, .94));

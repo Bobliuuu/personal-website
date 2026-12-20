@@ -5,20 +5,22 @@ const arr = (n, f) => Array.from({ length: n }, f);
 export const U = {
   uT: { value: 0 }, uLv: { value: new Float32Array(NR) }, uOff: { value: new Float32Array(NR) }, uLp: { value: arr(NR, () => new THREE.Vector3()) }, uLc: { value: arr(NR, () => new THREE.Color()) }, uSp: { value: arr(NR, () => new THREE.Vector3(0, -99, 0)) }, uSc: { value: arr(NR, () => new THREE.Color(0, 0, 0)) },
   uB0: { value: arr(NR, () => new THREE.Vector3()) }, uB1: { value: arr(NR, () => new THREE.Vector3()) }, uAm: { value: arr(NR, () => new THREE.Color()) },
-  uAt: { value: null }, uLive: { value: null }, uFilm: { value: null }, uSh: { value: null }, uMo: { value: null }, uMoM: { value: new THREE.Matrix4() }, uMd: { value: new THREE.Vector3() }, uMc: { value: new THREE.Color('#7f9dff').multiplyScalar(.9) }, uMoon: { value: 1 }, uFade: { value: 1 },
+  uAt: { value: null }, uLive: { value: null }, uFilm: { value: null }, uSh: { value: null }, uMo: { value: null }, uMoM: { value: new THREE.Matrix4() }, uMd: { value: new THREE.Vector3() }, uMc: { value: new THREE.Color('#7f9dff').multiplyScalar(1.5) }, uMoon: { value: 1 }, uFade: { value: 1 }, uShut: { value: 0 },
 };
 export const FACES = [[[1, 0, 0], [0, 1, 0]], [[-1, 0, 0], [0, 1, 0]], [[0, 0, 1], [0, 1, 0]], [[0, 0, -1], [0, 1, 0]], [[0, -1, 0], [0, 0, 1]]];
-const vert = doll => /* glsl */`
+const vert = (doll, mir) => /* glsl */`
 in vec4 aA;in vec2 aS;in vec3 aL;out vec3 vP,vL,vN,vC,vO;out vec2 vU;flat out vec4 vA;flat out vec2 vS;
 ${doll ? 'uniform mat4 uP[17];' : ''}
 void main(){vec3 p=position,n=normal;${doll ? 'mat4 m=uP[int(aS.y+.5)];p=(m*vec4(p,1.)).xyz;n=mat3(m)*n;' : ''}
- vec4 w=modelMatrix*vec4(p,1.);vN=normalize(mat3(modelMatrix)*n);vP=w.xyz;vL=w.xyz;vC=color;vO=aL;vU=uv;vA=aA;vS=aS;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const frag = /* glsl */`
+ vec4 w=modelMatrix*vec4(p,1.);vN=normalize(mat3(modelMatrix)*n);vP=w.xyz;vL=w.xyz;vC=color;vO=aL;vU=uv;vA=aA;vS=aS;${mir ? 'w.z=-3.4-w.z;' : ''}gl_Position=projectionMatrix*viewMatrix*w;}`;
+const frag = mir => /* glsl */`
 in vec3 vP,vL,vN,vC,vO;in vec2 vU;flat in vec4 vA;flat in vec2 vS;out vec4 o;
 uniform float uT,uMoon,uFade;uniform float uLv[${NR}],uOff[${NR}];uniform vec3 uLp[${NR}],uLc[${NR}],uSp[${NR}],uSc[${NR}],uB0[${NR}],uB1[${NR}],uAm[${NR}];
 uniform sampler2D uAt,uLive,uFilm,uSh,uMo;uniform mat4 uMoM;uniform vec3 uMd,uMc;
 ${noise}
 #define PI 3.14159265
+#define CAM ${mir ? 'vec3(cameraPosition.xy,-3.4-cameraPosition.z)' : 'cameraPosition'}
+uniform float uShut;
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float shTile(int r,vec3 d){vec3 a=abs(d);int f;vec3 D,Up;if(a.y>=a.x&&a.y>=a.z){if(d.y>0.)return 1e3;f=4;D=vec3(0,-1,0);Up=vec3(0,0,1);}else if(a.x>a.z){f=d.x>0.?0:1;D=vec3(sign(d.x),0,0);Up=vec3(0,1,0);}else{f=d.z>0.?2:3;D=vec3(0,0,sign(d.z));Up=vec3(0,1,0);}
  float k=dot(d,D);vec2 q=vec2(dot(d,cross(D,Up)),dot(d,Up))/k*.5+.5;int i=r*5+f;return textureLod(uSh,(vec2(i%8,i/8)+clamp(q,.003,.997))/8.,0.).x;}
@@ -28,7 +30,7 @@ float cookie(vec3 p){vec3 x=normalize(cross(uMd,vec3(0,1,0))),y=cross(x,uMd);vec
 vec2 wuv(vec3 n,vec3 p){vec3 a=abs(n);return a.y>a.x&&a.y>a.z?p.xz:(a.x>a.z?p.zy:p.xy);}
 float aa(float d){float w=fwidth(d)+1e-5;return smoothstep(-w,w,d);}
 void main(){
- int ty=int(vA.x+.5),rm=int(vA.z+.5);vec3 N=normalize(gl_FrontFacing?vN:-vN),V=normalize(cameraPosition-vP),c=vC,E=vec3(0);float ro=vA.y,me=0.,sd=vS.x,tr=0.;vec3 O=vO;float lv=uLv[rm];float bump=0.;float dist=length(cameraPosition-vP);float fine=smoothstep(26.,7.,dist);
+ int ty=int(vA.x+.5),rm=int(vA.z+.5);vec3 N=normalize(gl_FrontFacing${mir ? '==false' : ''}?vN:-vN),V=normalize(CAM-vP),c=vC,E=vec3(0);float ro=vA.y,me=0.,sd=vS.x,tr=0.;vec3 O=vO;float lv=uLv[rm];float bump=0.;float dist=length(CAM-vP);float fine=smoothstep(26.,7.,dist);
  vec2 W=wuv(vN,vP);
  if(ty==1){vec3 q=O*vec3(1.1,11.,11.)+sd*7.;float g=vnoise(q+vnoise(q*.4)*2.),f=vnoise(O*vec3(5.,90.,90.)+sd);float ring=sin((O.y*9.+O.z*6.+vnoise(O*vec3(.7,2.,2.)+sd)*3.)*4.);c*=.72+.42*g+.05*ring+.16*(f-.5)*fine;ro+=.12*(f-.5);bump=f*.0022+g*.002;}
  else if(ty==2){int pt=int(vS.y+.5);float n=fbm(W*3.+sd);c*=.93+.14*n;
@@ -66,16 +68,18 @@ void main(){
   vec3 a=vP-uB0[rm],b=uB1[rm]-vP;vec3 k=smoothstep(vec3(-.15),vec3(.95),min(a,b)+abs(N)*.8);float oc=mix(.35,1.,k.x)*mix(.35,1.,k.y)*mix(.45,1.,smoothstep(-.1,1.,a.z+abs(N.z)*.8));
   float up=.75-.25*N.y;S+=uAm[rm]*lv*oc*(dc*up+f0*.35*(1.-ro*.6)*(.4+.6*(1.-nv)));
  }else{
-  for(int r=0;r<12;r++){float q=uLv[r];if(q<.01)continue;vec3 mn=uB0[r],mx=uB1[r];vec3 C=vec3(clamp(vP.x,mn.x,mx.x),clamp(vP.y,mn.y,mx.y),mx.z);C=mix(C,vec3((mn.xy+mx.xy)*.5,mx.z),.45);vec3 l=C-vP;float d2=dot(l,l);l/=sqrt(d2);float A=(mx.x-mn.x)*(mx.y-mn.y),nl=max(dot(N,l),0.),f=r==11?1.:max(-l.z,0.);SPEC(l);S+=uAm[r]*q*A*f/(d2*3.+A*.6)*(dc*nl+min(spec,vec3(2.)));}
+  for(int r=0;r<12;r++){float q=uLv[r];if(q<.01)continue;vec3 mn=uB0[r],mx=uB1[r];vec3 C=vec3(clamp(vP.x,mn.x,mx.x),clamp(vP.y,mn.y,mx.y),mx.z);C=mix(C,vec3((mn.xy+mx.xy)*.5,mx.z),.45);vec3 l=C-vP;float d2=dot(l,l);l/=sqrt(d2);float A=(mx.x-mn.x)*(mx.y-mn.y),nl=max(dot(N,l),0.),f=r==11?1.:max(-l.z,0.);SPEC(l);S+=uAm[r]*q*(r==11?1.:1.-.8*uShut)*A*f/(d2*1.5+A*.35)*(dc*nl+min(spec,vec3(2.)));}
+  {vec3 l=vec3(-13.,2.5,11.)-vP;float d2=dot(l,l);l/=sqrt(d2);float nl=max(dot(N,l),0.);SPEC(l);S+=vec3(1.,.5,.2)*34./(d2+20.)*(dc*nl/PI+min(spec,vec3(2.)))*uMoon;}
  }
  {float nl=max(dot(N,-uMd),0.);float ck=uMoon*cookie(vP);if(nl*ck>.001||tr>0.){float s=moonSh(vP+N*.03);SPEC(-uMd);S+=uMc*ck*s*(dc*(nl+tr*.2)/PI*2.+min(spec,vec3(4.)));}
-  S+=dc*vec3(.030,.040,.075)*(.5+.5*N.y*.6+.3*N.z)*(rm<12?.32:1.)*uMoon;S+=f0*vec3(.05,.07,.12)*pow(1.-nv,4.)*(rm<12?.2:1.);}
+  S+=dc*vec3(.045,.050,.080)*(.5+.5*N.y*.6+.3*N.z)*(rm<12?.32:1.)*uMoon;S+=f0*vec3(.05,.07,.12)*pow(1.-nv,4.)*(rm<12?.2:1.);}
  o=vec4(S*uFade,1.);}`;
 const depthF = `in vec3 vP;out vec4 o;uniform vec3 uFrom;void main(){o=vec4(distance(vP,uFrom),0,0,1);}`;
 const depV = doll => `in vec2 aS;out vec3 vP;${doll ? 'uniform mat4 uP[17];' : ''}void main(){vec3 p=position;${doll ? 'p=(uP[int(aS.y+.5)]*vec4(p,1.)).xyz;' : ''}vec4 w=modelMatrix*vec4(p,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const base = { glslVersion: THREE.GLSL3, vertexColors: true, side: THREE.DoubleSide };
-export const solid = new THREE.ShaderMaterial({ ...base, vertexShader: vert(0), fragmentShader: frag, uniforms: U });
-export const dollMat = P => new THREE.ShaderMaterial({ ...base, vertexShader: vert(1), fragmentShader: frag, uniforms: { ...U, uP: { value: P } } });
+export const solid = new THREE.ShaderMaterial({ ...base, vertexShader: vert(0), fragmentShader: frag(0), uniforms: U });
+export const mirrored = new THREE.ShaderMaterial({ ...base, vertexShader: vert(0, 1), fragmentShader: frag(1), uniforms: U });
+export const dollMat = (P, mir = 0) => new THREE.ShaderMaterial({ ...base, vertexShader: vert(1, mir), fragmentShader: frag(mir), uniforms: { ...U, uP: { value: P } } });
 export const uFrom = { value: new THREE.Vector3() };
 export const distMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: depV(0), fragmentShader: depthF, uniforms: { uFrom } });
 export const distDoll = P => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: depV(1), fragmentShader: depthF, uniforms: { uFrom, uP: { value: P } } });

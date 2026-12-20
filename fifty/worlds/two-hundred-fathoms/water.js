@@ -19,9 +19,9 @@ float wv(vec2 p){float s=0.;s+=.17*sin(p.x*.42+p.y*.22+uT*.9);s+=.11*sin(p.x*-.3
 vec3 wn(vec2 p){float e=.06,h=wv(p);vec2 g=vec2(wv(p+vec2(e,0))-h,wv(p+vec2(0,e))-h)/e;float a=vnoise(p*2.6+vec2(uT*.8,-uT*.5)),b=vnoise(p*2.6+vec2(uT*.8+.18,-uT*.5)),c=vnoise(p*2.6+vec2(uT*.8,.18-uT*.5));float a2=vnoise(p*8.+uT),b2=vnoise(p*8.+uT+vec2(.2,0)),c2=vnoise(p*8.+uT+vec2(0,.2));g+=vec2(b-a,c-a)*.8+vec2(b2-a2,c2-a2)*.35;return normalize(vec3(-g.x,1.,-g.y));}
 float caus(vec2 p){float t=uT*.42;vec2 q=p+vec2(vnoise(p*.7+t),vnoise(p*.7-t+9.))*1.6;float a=abs(vnoise(q*1.1+t*.6)*2.-1.),b=abs(vnoise(q*1.5-t*.7+31.)*2.-1.);return pow(1.-a,7.)*.9+pow(1.-b,9.)*.7;}
 vec3 down(float y){float d=max(-y,0.);return exp(-d*vec3(.085,.030,.0205));}
-vec3 lampAt(vec3 p){vec3 v=p-uLampPos;float d=length(v),c=dot(v/d,uLampDir);float s=pow(smoothstep(.86,.992,c),1.5)+.10*smoothstep(.3,1.,c);return vec3(1.,.9,.74)*uLamp*s*95./(d*d+7.)*exp(-d*vec3(.075,.026,.026));}
+vec3 lampAt(vec3 p){vec3 v=p-uLampPos;float d=length(v),c=dot(v/d,uLampDir);float s=pow(smoothstep(.86,.992,c),1.5)+.10*smoothstep(.3,1.,c);return vec3(1.,.9,.74)*uLamp*s*95./(d*d+7.)*exp(-d*vec3(.042,.020,.024));}
 vec3 scat(vec3 dir,float y){vec3 a=down(y);float up=dir.y*.5+.5;return a*mix(vec3(.0,.05,.10),vec3(.10,.62,.74),pow(up,1.7))+a*vec3(.5,.62,.42)*pow(max(dot(dir,uSun),0.),5.)*.55*exp(y*.02);}
-vec3 fogT(float d){return exp(-d*vec3(.062,.024,.0195)*uVis);}
+vec3 fogT(float d){return exp(-d*vec3(mix(.030,.062,uVis),.024*uVis,.0195*uVis));}
 vec3 finish(vec3 c,vec3 p){if(uAir>.5)return c;vec3 v=p-uCam;float d=length(v);vec3 T=fogT(d);return c*T+scat(v/d,uCam.y)*(1.-T);}
 vec3 lit(vec3 alb,vec3 N,vec3 p,float gloss){vec3 V=normalize(uCam-p),a=down(p.y);float nl=dot(N,uSun);float dep=exp(min(p.y,0.)*.035);
  vec3 c=alb*a*(vec3(.62,.80,.78)*(N.y*.5+.5)*.85+vec3(1.25,1.2,1.)*max(nl*.85+.15,0.)*(.35+(p.y>-60.?dep*1.9*caus(p.xz*.8-uSun.xz/uSun.y*p.y*.8):0.)));
@@ -46,5 +46,5 @@ mat4 M=modelMatrix;
 #endif
 vec4 w;bool done=false;${vert}
 if(!done)w=M*vec4(pos,1.);vW=w.xyz;vN=done?nor:normalize(mat3(M)*nor);gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: chunk + 'varying vec3 vW,vN,vO;varying vec2 vUv;varying float vI;' + head.replace(/attribute /g, '') + `void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uCam-vW);${frag}}` });
+    fragmentShader: chunk + 'varying vec3 vW,vN,vO;varying vec2 vUv;varying float vI;' + head.replace(/attribute /g, '') + `void main(){vec3 N=normalize(vN+1e-5);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uCam-vW);${frag}}` });
 }

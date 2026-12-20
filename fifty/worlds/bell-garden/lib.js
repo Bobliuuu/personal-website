@@ -13,10 +13,10 @@ export class Post {
     this.main = new THREE.WebGLRenderTarget(4, 4, { type: H, samples, depthTexture: new THREE.DepthTexture(4, 4) });
     this.a = new THREE.WebGLRenderTarget(4, 4, o); this.b = new THREE.WebGLRenderTarget(4, 4, o);
     this.m = Array.from({ length: 5 }, () => new THREE.WebGLRenderTarget(4, 4, o)); this.u = this.m.map(() => new THREE.WebGLRenderTarget(4, 4, o));
-    const T = { value: null }; this.focus = { value: 5 }; this.ap = { value: dof }; this.maxB = { value: 14 };
+    const T = { value: null }; this.focus = { value: 5 }; this.ap = { value: dof }; this.maxB = { value: 14 }; this.tol = { value: .1 };
     const lin = { near: { value: .1 }, far: { value: 100 } }; this.lin = lin;
-    const coc = 'uniform float near,far,focus,ap,px;float lz(float d){return near*far/(far-d*(far-near));}float coc(float d){float z=lz(d);return clamp((z-focus)/z*ap*px,-px,px);}';
-    const cu = { ...lin, focus: this.focus, ap: this.ap, px: this.maxB };
+    const coc = 'uniform float near,far,focus,ap,px,tol;float lz(float d){return near*far/(far-d*(far-near));}float coc(float d){float z=lz(d),e=z-focus;e=sign(e)*max(0.,abs(e)-tol);return clamp(e/z*ap*px,-px,px);}';
+    const cu = { ...lin, focus: this.focus, ap: this.ap, px: this.maxB, tol: this.tol };
     this.pA = pass(coc + 'uniform sampler2D t,d;uniform vec2 s;void main(){vec3 c=vec3(0.);float w=0.,k=1e3;for(int i=0;i<4;i++){vec2 q=vUv+(vec2(i&1,i>>1)-.5)*s;vec3 x=min(texture2D(t,q).rgb,vec3(24.));float l=1./(1.+dot(x,vec3(.3)));c+=x*l;w+=l;float cc=coc(texture2D(d,q).r);k=abs(cc)<abs(k)?cc:k;}gl_FragColor=vec4(c/w,k);}', { t: T, d: { value: null }, s: { value: new THREE.Vector2 }, ...cu });
     this.pB = pass('uniform sampler2D t;uniform vec2 s;void main(){vec4 c0=texture2D(t,vUv);float J=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.9;float R=0.;vec3 a=c0.rgb;float w=1.;for(int i=1;i<30;i++){float r=sqrt(float(i)/30.),th=float(i)*2.39996+J;float rp=r*' + '14.' + ';vec4 x=texture2D(t,vUv+vec2(cos(th),sin(th))*rp*s);float q=abs(x.a);if(x.a>c0.a)q=min(q,abs(c0.a)*1.3);float m=smoothstep(rp-1.5,rp+.5,q);vec3 l=x.rgb;float g=m*(1.+min(dot(l,vec3(.33)),4.)*.35);a+=l*g;w+=g;R+=m;}gl_FragColor=vec4(a/w,max(abs(c0.a),R/30.*14.*step(.0,-0.+R)));}', { t: T, s: { value: new THREE.Vector2 } });
     this.pD = pass('uniform sampler2D t;uniform vec2 s;uniform float k;void main(){vec3 c=texture2D(t,vUv).rgb*4.;c+=texture2D(t,vUv+s).rgb+texture2D(t,vUv-s).rgb+texture2D(t,vUv+vec2(s.x,-s.y)).rgb+texture2D(t,vUv+vec2(-s.x,s.y)).rgb;c/=8.;if(k>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(k*.7,k*1.6,l);}gl_FragColor=vec4(c,1.);}', { t: T, s: { value: new THREE.Vector2 }, k: { value: knee } }); this.knee = knee;
@@ -53,7 +53,7 @@ export function surf(mat, body, { uniforms = {}, pars = '', vert = '', vpars = '
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvOP=position;vON=normal;vU=uv;${vert}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvWP=(modelMatrix*q).xyz;}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP,vOP,vON;varying vec2 vU;float gH;float gR;float gM;vec3 gE;${noise}${pars}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\ngH=0.;gR=roughness;gM=metalness;gE=vec3(0.);{vec3 col=diffuseColor.rgb;vec3 wp=vWP;vec3 op=vOP;vec2 uv=vU;${body}\ndiffuseColor.rgb=col;}`)
+      .replace('#include <map_fragment>', '\n#ifdef USE_MAP\ndiffuseColor*=texture2D(map,vMapUv,-1.);\n#endif\n').replace('#include <color_fragment>', `#include <color_fragment>\ngH=0.;gR=roughness;gM=metalness;gE=vec3(0.);{vec3 col=diffuseColor.rgb;vec3 wp=vWP;vec3 op=vOP;vec2 uv=vU;${body}\ndiffuseColor.rgb=col;}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gR,.03,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 R1=cross(sy,normal),R2=cross(normal,sx);float det=dot(sx,R1)*faceDirection;vec2 dh=vec2(dFdx(gH),dFdy(gH))*float(${bump});vec3 g=sign(det)*(dh.x*R1+dh.y*R2);normal=normalize(abs(det)*normal-g);}`)
@@ -72,7 +72,7 @@ export class Path {
     const g = (k, n) => (portrait && k.m && k.m[n] !== undefined) ? k.m[n] : k[n];
     const f = (n, d) => { const x = g(a, n) ?? d, y = g(b, n) ?? d; return x + (y - x) * u; };
     const v = (o, n) => { const A = g(K[Math.max(0, i - 1)], n), B = g(a, n), C = g(b, n), D = g(K[Math.min(K.length - 1, i + 2)], n), s = .22; const h1 = u * u * (3 - 2 * u), h0 = 1 - h1, t0 = u * (1 - u) * (1 - u), t1 = -u * u * (1 - u); o.set(...[0, 1, 2].map(j => h0 * B[j] + h1 * C[j] + t0 * s * (C[j] - A[j]) + t1 * s * (D[j] - B[j]))); };
-    v(this.pos, 'pos'); v(this.tar, 'tar'); this.fov = f('fov', 40); this.dof = f('dof', 1); const fo = k => g(k, 'foc') ?? Math.hypot(...[0, 1, 2].map(j => g(k, 'pos')[j] - g(k, 'tar')[j])); this.foc = fo(a) + (fo(b) - fo(a)) * u; this.i = i; this.u = u; return this;
+    v(this.pos, 'pos'); v(this.tar, 'tar'); this.fov = f('fov', 40); this.dof = f('dof', 1); this.tol = f('tol', .12); const D = this.pos.distanceTo(this.tar); this.foc = (g(a, 'foc') ?? D) * (1 - u) + (g(b, 'foc') ?? D) * u; this.i = i; this.u = u; return this;
   }
 }
 /* ---------- text beats: [data-a][data-b] fade with scroll; focus brings you there ---------- */
