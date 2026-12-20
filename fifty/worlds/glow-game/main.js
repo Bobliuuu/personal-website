@@ -12,8 +12,8 @@ const W = (t, s, x, y, z, o) => { const w = T.word(t, s, o); w.g.position.set(x,
 const name = port ? [W('Jerry', .56, -.22, 2.5, 0), W('Zhu', .66, -.12, 1.0, 0)] : [W('Jerry Zhu', .74, -.35, 1.42, 0, { bend: .02 })];
 const fit = (n, s, m) => port ? Math.min(s, m / n) : s;
 const jobs = [
-  { n: 'StackAdapt', w: W('StackAdapt', fit(10.4, .46, 2.62), 13, port ? 1.75 : 1.62, 0, { bend: .02 }), at: .278 },
-  { n: 'Super.com', w: W('Super.com', fit(9, .52, 2.6), 24, port ? 2.2 : 2.15, -10.6), at: .378 },
+  { n: 'StackAdapt', w: W('StackAdapt', fit(10.4, .46, 2.36), 13, port ? 1.75 : 1.62, 0, { bend: .02 }), at: .278 },
+  { n: 'Super.com', w: W('Super.com', fit(9, .52, 2.36), 24, port ? 2.2 : 2.15, -10.6), at: .378 },
   { n: 'Aview International', w: W('Aview', fit(5.4, .78, 2.7), 34, 1.42, -5), at: .473 },
   { n: 'OPENLANE', w: W('Openlane', fit(8, .56, 2.7), port ? 52.6 : 51.5, port ? 1.7 : 1.5, -4.2), at: .568 },
   { n: 'Aviato', w: W('Aviato', fit(6, .95, 4), 67, port ? 7.6 : 6.9, -6, { w: .05 }), at: .658 },

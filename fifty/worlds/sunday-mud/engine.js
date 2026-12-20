@@ -117,9 +117,9 @@ const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate 
 
 // ---------- the ground ----------
 const digs = [rt(1024, 1024), rt(1024, 1024)];
-export const M = { uBase: { value: base.texture }, uH: { value: blank }, uPatch: { value: new THREE.Vector4(0, 0, 8, 8) }, uDig: { value: digs[0].texture }, uWater: { value: -.02 }, uRevA: { value: new THREE.Vector4(1, 1, 1, 1) }, uRevX: { value: new THREE.Vector4(1e3, 1e3, 1e3, 0) }, uFocus: { value: V() }, uAmp: { value: 1 }, uGrass: { value: 1 }, uPad: { value: 0 },
+export const M = { uBase: { value: base.texture }, uH: { value: blank }, uPatch: { value: new THREE.Vector4(0, 0, 8, 8) }, uDig: { value: digs[0].texture }, uWater: { value: -.02 }, uRevA: { value: new THREE.Vector4(1, 1, 1, 1) }, uRevX: { value: new THREE.Vector4(1e3, 1e3, 1e3, 0) }, uFocus: { value: V() }, uAmp: { value: 1 }, uGrass: { value: 1 }, uPad: { value: 0 }, uSee: { value: V(1, 1, 1) },
   uD0: { value: blank }, uD1: { value: blank }, uD2: { value: blank }, uR0: { value: new THREE.Vector4() }, uR1: { value: new THREE.Vector4() }, uR2: { value: new THREE.Vector4() }, uLine: { value: new THREE.Vector4(1e3, 1, 0, 0) }, uMirror: G.uMirror, uMirM: G.uMirM };
-export const hfn = /* glsl */`uniform sampler2D uBase,uH,uDig;uniform vec4 uPatch,uRevA,uRevX;uniform float uAmp,uPad;uniform vec4 uR0,uR1,uR2;
+export const hfn = /* glsl */`uniform sampler2D uBase,uH,uDig;uniform vec4 uPatch,uRevA,uRevX;uniform float uAmp,uPad;uniform vec3 uSee;uniform vec4 uR0,uR1,uR2;
 float fl1(vec2 q,vec4 r){if(r.z<=0.)return 0.;vec2 k=abs(q-r.xy)-r.zw*.5;return smoothstep(.09,-.01,max(k.x,k.y)/max(uPad,.2));}
 float flat3(vec2 q){return uPad<.05?0.:max(fl1(q,uR0),max(fl1(q,uR1),fl1(q,uR2)));}
 float rev(float x){if(uRevX.w>.5)return 1.-smoothstep(uRevX.x-.16,uRevX.x+.04,x);return x<uRevX.x?uRevA.x:x<uRevX.y?uRevA.y:x<uRevX.z?uRevA.z:uRevA.w;}
@@ -135,7 +135,7 @@ vec4 dec(sampler2D t,vec4 r,vec2 q){vec2 u=(q-r.xy)/r.zw+.5;if(u.x<0.||u.y<0.||u
 void main(){vec2 q=vP.xz;vec3 V=cameraPosition-vP;float dist=length(V);V/=dist;float fw=dist*.0011/max(V.y,.08);float l=clamp(log2(fw/.003),0.,7.),lp=clamp(log2(fw*240.),0.,6.);float e=max(.004,fw*.8);
  float h=H(q,lp),hx=H(q+vec2(e,0),lp)-H(q-vec2(e,0),lp),hz=H(q+vec2(0,e),lp)-H(q-vec2(0,e),lp);vec4 p=ph(q,lp);float rv=rev(q.x),slick=clamp(p.b*.75+p.a*rv*.8+dg(q).g,0.,1.);
  vec4 b=textureLod(uBase,q/6.,l);vec4 d1=texture2D(uDet,q/.8),d2=texture2D(uDet,q.yx/.31+.4);float near=exp(-fw*26.);float rug=(1.-slick*.82);
- float pad=0.;{vec4 R4[3];R4[0]=uR0;R4[1]=uR1;R4[2]=uR2;for(int i=0;i<3;i++){if(R4[i].z<=0.||uPad<.05)continue;vec2 k=abs(q-R4[i].xy)-R4[i].zw*.5;k.x+=((vnoise(vec2(float(i)*9.+step(R4[i].x,q.x)*5.,q.y*26./uPad))-.6)*.3+(vnoise(q*vec2(6.,90.))-.5)*.12)*uPad;k.y+=((vnoise(vec2(q.x*5./uPad,3.))-.6)*.14+(vnoise(q*16./uPad)-.5)*.05)*uPad;pad=max(pad,smoothstep(.07*uPad,-.02*uPad,max(k.x,k.y)));}}
+ float pad=0.;{vec4 R4[3];R4[0]=uR0;R4[1]=uR1;R4[2]=uR2;for(int i=0;i<3;i++){if(R4[i].z<=0.||uPad<.05)continue;vec2 k=abs(q-R4[i].xy)-R4[i].zw*.5;k.x+=((vnoise(vec2(float(i)*9.+step(R4[i].x,q.x)*5.,q.y*26./uPad))-.6)*.3+(vnoise(q*vec2(6.,90.))-.5)*.12)*uPad;k.y+=((vnoise(vec2(q.x*5./uPad,3.))-.6)*.14+(vnoise(q*16./uPad)-.5)*.05)*uPad;pad=max(pad,uSee[i]*smoothstep(.07*uPad,-.02*uPad,max(k.x,k.y)));}}
  vec2 gr=vec2(hx,hz)/(2.*e)*(1.-.8*pad)+(d1.gb*vec2(1)*.0052+d2.bg*.0013)*rug*(.35+.65*near)*(1.-.9*pad);vec3 N=normalize(vec3(-gr.x,1.,-gr.y));
  float occ=clamp(.55+(h+d1.r*.01*rug-bh(q,4.5))*9.,.25,1.);
  // raking shadow through the relief, from the brightest light
@@ -144,10 +144,11 @@ void main(){vec2 q=vP.xz;vec3 V=cameraPosition-vP;float dist=length(V);V/=dist;f
  float gs=smoothstep(.5,.66,fbm(q*1.1+4.))*uGrass*(1.-slick)*smoothstep(-.02,.02,h);mud=mix(mud,vec3(.035,.045,.014)*(.6+d2.r),gs*.8);
  float rough=mix(.6,.34,smoothstep(.3,.8,b.b+slick*.5));rough=mix(rough,.25,slick*.7);
  // sprayed paint: sits on the high grit, misses the pits
- vec4 pc=vec4(0);vec4 a=dec(uD0,uR0,q);pc=mix(pc,vec4(a.rgb,1.),a.a);a=dec(uD1,uR1,q);pc=mix(pc,vec4(a.rgb,1.),a.a);a=dec(uD2,uR2,q);pc=mix(pc,vec4(a.rgb,1.),a.a);
+ vec4 pc=vec4(0);vec4 a=dec(uD0,uR0,q);a.a*=uSee.x;pc=mix(pc,vec4(a.rgb,1.),a.a);a=dec(uD1,uR1,q);a.a*=uSee.y;pc=mix(pc,vec4(a.rgb,1.),a.a);a=dec(uD2,uR2,q);a.a*=uSee.z;pc=mix(pc,vec4(a.rgb,1.),a.a);
  float ln=max(smoothstep(.05,.035,abs(q.y-uLine.x)+(d1.r-.5)*.03)*uLine.z,smoothstep(.05,.035,abs(q.x-uLine.y)+(d1.r-.5)*.03)*uLine.w);ln*=smoothstep(.30,.55,b.b+b.g*.4);
  mud=mix(mud,vec3(.034,.021,.012)*(.75+.5*fbm(q*vec2(3.,22.))),pad*.92);rough=mix(rough,.7,pad);sh=mix(sh,1.,pad*.75);float cover=pc.a*mix(smoothstep(-.35,.25,d2.r*.55+d1.r*.45-.18*slick+.1)*.96,.9+.1*d2.r,pad);mud=mix(mud,pc.rgb*(.82+.25*d2.r),cover);mud=mix(mud,vec3(.72,.69,.6)*(.6+.5*d1.r),ln*.82);rough=mix(rough,.42,max(cover,ln*.7));
- vec3 c=lit(vP,N,V,mud*mix(occ,1.,pad),rough,mix(.045,.012,pad),sh,0.)+mud*cover*pad*.35;
+ float deep=smoothstep(-.06,-.03,h);
+ vec3 c=lit(vP,N,V,mud*mix(occ,1.,pad)*mix(.5,1.,deep),mix(.8,rough,deep),mix(.045,.012,pad)*mix(.12,1.,deep),sh,0.)+mud*cover*pad*.35;
  // standing water
  float wl=uWater+(b.g-.5)*.012;float dw=wl-h-d1.r*.005*rug;float wm=smoothstep(0.,.0045,dw)*(1.-cover*.8)*(1.-pad);
  if(wm>0.){vec3 r=rip(q)*exp(-dist*.11);vec2 wn=r.xy*.16+(vec2(vnoise(q*7.+uT*.7),vnoise(q*7.+9.-uT*.6))-.5)*.02;vec3 W=normalize(vec3(-wn.x,1.,-wn.y));float F=.02+.98*pow(1.-max(dot(W,V),0.),5.);vec3 Rr=reflect(-V,W);Rr.y=abs(Rr.y);

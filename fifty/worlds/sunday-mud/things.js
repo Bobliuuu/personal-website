@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mk, V, G, M, hfn, lib, scene, tex, ctx2d, print } from './engine.js';
-import { athlete, Rig, mesh, discGeo } from './body.js';
+import { athlete, Rig, ANKLE, mesh, discGeo } from './body.js';
 import { coarse } from '/shared/kit.js';
 export const FX = new THREE.Group(); FX.name = 'fx'; scene.add(FX);
 const len = Math.hypot, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
@@ -10,6 +10,7 @@ const tf = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => g.applyMat
 const strut = (a, b, r, n = 8) => { const d = V().subVectors(b, a), g = new THREE.CylinderGeometry(r, r, d.length(), n); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); return g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); };
 export const merge = l => mergeGeometries(l.map(g => { const q = g.index ? g.toNonIndexed() : g; for (const k in q.attributes) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; }));
 // shared splatter: more mud the closer to the ground
+let shoe = () => {};
 const splat = /* glsl */`float spl(vec3 p,float k){float a=fbm(p*9.),b=vnoise(p*46.),c=vnoise(p*120.);return smoothstep(1.-k-.12,1.-k+.05,a*.75+b*.22+c*.1);}vec3 bead(vec3 N,vec3 p,float s,float a){vec3 q=p*s,i=floor(q);vec3 g=vec3(0);for(int z=-1;z<2;z++)for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec3 c=i+vec3(x,y,z),o=hash33(c);vec3 d=q-c-o;float r=.16+.26*o.x*o.y;float l=length(d);if(l<r)g+=d/r;}return normalize(N+g*a);}`;
 const MUD = 'vec3(.07,.043,.024)';
 
@@ -21,17 +22,16 @@ export function cast(n) {
   for (let i = 0; i < n; i++) {
     const m = mk({ rest: true, def: { }, u: { uSkin: { value: V(...skins[i % 7]) }, uSd: { value: i * 3.17 }, uMud: { value: .35 + (i * 37 % 10) / 40 } }, fpar: splat + 'uniform vec3 uSkin;uniform float uSd,uMud;', frag: /* glsl */`
 vec3 r=vO;float ax=abs(r.x);float jy=step(-.105,r.y)*step(ax,.374)*step(.0,max(.555-r.y,0.))*step(length(r.xz-vec2(0.,.02))+max(r.y-.5,0.)*1.1,9.);float neck=smoothstep(.0,.004,length(vec3(r.x,(r.y-.56)*.9,r.z-.02))-.083);
-float hair=step(.735-(r.z>.03?-(r.z-.03)*.55:r.z*.9)-.006,r.y)*step(.6,r.y);float leg=step(r.y,-.105);float shorts=leg*step(-.418,r.y);float sock=step(r.y,-.66)*step(-.915,r.y);float boot=step(r.y,-.915);
+float hair=step(.735-(r.z>.03?-(r.z-.03)*.55:r.z*.9)-.006,r.y)*step(.6,r.y);float leg=step(r.y,-.105);float shorts=leg*step(-.418,r.y);float sock=step(r.y,-.579);
 float cloth=max(step(r.y,.56)*neck*(1.-leg)*step(ax,.374),shorts);
 alb=uSkin;rough=.42;f0=.045;
 if(hair>.5){alb=vec3(.022,.015,.011);rough=.38;N=normalize(N+.35*vec3(sin(r.x*700.+r.y*300.),0.,sin(r.z*600.)));}
 if(cloth>.5){alb=vec3(.021,.020,.021);rough=.56;trans=.25;vec3 w=vec3(vnoise(r*vec3(9.,26.,12.)+uSd),vnoise(r*vec3(14.,18.,9.)+4.+uSd),vnoise(r*vec3(10.,22.,13.)+8.+uSd))-.5;N=normalize(N+w*.7+(vnoise(r*420.)-.5)*.16);
  float g=0.;if(leg<.5){g=max(smoothstep(.012,.010,abs(ax-.352)),smoothstep(.034,.032,abs(r.y-.335)-.0)*step(ax,.3)*0.);float y=r.y-.06-ax*.55;g=max(g,smoothstep(.0345,.033,abs(y-.14))*step(ax,.19));float wl=smoothstep(.0075,.006,abs(y-.205))*step(ax,.19);alb=mix(alb,vec3(.75,.72,.66),wl);}else g=smoothstep(.016,.0145,abs(abs(atan(r.z,(ax-.1)))-.12)*.1)*step(.08,ax);
  alb=mix(alb,vec3(.78,.47,.045),g);}
-if(sock>.5){float h=step(.5,fract((r.y+.66)*18.));alb=r.y>-.72?mix(vec3(.02),vec3(.75,.45,.04),h):vec3(.02);rough=.7;N=normalize(N+.3*vec3(sin(r.x*500.),0.,sin(r.z*500.)));}
-if(boot>.5){alb=r.y<-.985?vec3(.7,.43,.05):vec3(.6,.58,.54);rough=.3;}
-float m=spl(r+uSd,uMud*smoothstep(.75,-.8,r.y)+smoothstep(-.55,-1.02,r.y)*.75);alb=mix(alb,${MUD}*1.2,m);rough=mix(rough,.3,m*.6);f0=mix(f0,.05,m);N=normalize(N+m*.3*(vec3(vnoise(r*60.),vnoise(r*60.+7.),vnoise(r*60.+13.))-.5));` });
-    const p = new Rig(AG, m); p.mesh.material = m; p.seed = i * 1.7; p.root.visible = false; scene.add(p.root); players.push(p);
+if(sock>.5){float h=step(abs(abs(r.y+.625)-.016),.0085);alb=mix(vec3(.02),vec3(.78,.47,.045),h);rough=.7;N=normalize(N+.3*vec3(sin(r.x*500.),0.,sin(r.z*500.)));}
+float m=spl(r+uSd,uMud*smoothstep(.75,-.8,r.y)+smoothstep(-.62,-1.0,r.y)*.6);alb=mix(alb,${MUD}*1.2,m);rough=mix(rough,.3,m*.6);f0=mix(f0,.05,m);N=normalize(N+m*.3*(vec3(vnoise(r*60.),vnoise(r*60.+7.),vnoise(r*60.+13.))-.5));` });
+    const p = new Rig(AG, m); p.mesh.material = m; p.seed = i * 1.7; p.root.visible = false; scene.add(p.root); players.push(p); shoe(p, i);
   }
 }
 
@@ -64,20 +64,24 @@ function bootField(x, y, z) {
   return d;
 }
 export function boot(soles) {
-  const g = mesh(bootField, [-.56, -.07, -.24], [.56, 1.72, .24], coarse ? .016 : .0115), u = { uSole: { value: soles[0] } }, B = new THREE.Group();
-  B.add(new THREE.Mesh(g, mk({ u, fpar: splat + 'uniform sampler2D uSole;', frag: /* glsl */`vec3 r=vO;alb=vec3(.028,.026,.026);rough=.34;f0=.05;float sock=smoothstep(.418,.424,r.y);vec3 w=vec3(vnoise(r*vec3(30.,18.,30.)),vnoise(r*26.+5.),vnoise(r*vec3(22.,30.,20.)+9.))-.5;N=normalize(N+w*.5+(vec3(vnoise(r*210.),vnoise(r*210.+3.),vnoise(r*210.+6.))-.5)*.22);
+  const g = mesh(bootField, [-.56, -.07, -.24], [.56, 1.72, .24], coarse ? .016 : .0115), u = { uSole: { value: soles[0] }, uBase: { value: V(.028, .026, .026) }, uStr: { value: V(.78, .75, .68) }, uWorn: { value: 0 } }, B = new THREE.Group();
+  const leather = u => mk({ u, fpar: splat + 'uniform sampler2D uSole;uniform vec3 uBase,uStr;uniform float uWorn;', frag: /* glsl */`vec3 r=vO;alb=uBase;rough=.34;f0=.05;float sock=smoothstep(.418,.424,r.y);vec3 w=vec3(vnoise(r*vec3(30.,18.,30.)),vnoise(r*26.+5.),vnoise(r*vec3(22.,30.,20.)+9.))-.5;N=normalize(N+w*.5+(vec3(vnoise(r*210.),vnoise(r*210.+3.),vnoise(r*210.+6.))-.5)*.22);
 float heel=smoothstep(-.212,-.218,r.x+.25*(r.y-.1));float st=min(abs(r.x+.25*(r.y-.1)+.2),abs(r.x+.25*(r.y-.1)+.188));alb=mix(alb,vec3(.74,.44,.045),heel*(1.-sock));alb=mix(alb,vec3(.8,.76,.68),smoothstep(.0035,.002,st)*step(.5,fract(r.y*55.+r.z*20.))*(1.-sock));
-float stripe=step(abs(abs(r.x*1.1-r.y*.8+.02)-.045),.016)*step(.05,abs(r.z))*step(.045,r.y)*step(r.y,.2);alb=mix(alb,vec3(.78,.75,.68),stripe);
-float pl=step(r.y,.031);alb=mix(alb,vec3(.74,.45,.05)*.9,pl);if(N.y<-.4&&r.y<.02){vec2 q=vec2(r.x+.5,(r.z+r.x*.04)/.4+.5);float t=texture2D(uSole,q).b;alb=mix(vec3(.03),vec3(.82,.5,.06),smoothstep(.45,.7,t));rough=.3;}
-if(sock>.5){float h=r.y;float b=step(.62,h)*step(h,.67)+step(.71,h)*step(h,.76);alb=mix(vec3(.03),vec3(.78,.47,.05),b);rough=.75;N=normalize(N+vec3(sin(atan(r.z,r.x+.26)*95.)*.35,sin(r.y*700.)*.2,0.));if(h>1.2){alb=vec3(.36,.22,.14);rough=.4;}}
-float m=spl(r*.75,.2+.62*smoothstep(.34,.0,r.y)+.14*smoothstep(1.1,.4,r.y)+.2*step(r.y,.0));alb=mix(alb,${MUD}*(.8+.7*vnoise(r*30.)),m);rough=mix(rough,.3,m);N=normalize(N+m*.7*(vec3(vnoise(r*44.),vnoise(r*44.+7.),vnoise(r*44.+13.))-.5));N=mix(N,bead(N,r,60.,.45),.6*(1.-m)*(1.-sock));` })));
+float stripe=step(abs(abs(r.x*1.1-r.y*.8+.02)-.045),.016)*step(.05,abs(r.z))*step(.045,r.y)*step(r.y,.2);alb=mix(alb,uStr,stripe);
+float pl=step(r.y,.031);alb=mix(alb,vec3(.74,.45,.05)*.9,pl);if(uWorn<.5&&N.y<-.4&&r.y<.02){vec2 q=vec2(r.x+.5,(r.z+r.x*.04)/.4+.5);float t=texture2D(uSole,q).b;alb=mix(vec3(.03),vec3(.82,.5,.06),smoothstep(.45,.7,t));rough=.3;}
+if(sock>.5){alb=vec3(.03);float h=r.y;float b=step(.62,h)*step(h,.67)+step(.71,h)*step(h,.76);alb=mix(vec3(.03),vec3(.78,.47,.05),b);rough=.75;N=normalize(N+vec3(sin(atan(r.z,r.x+.26)*95.)*.35,sin(r.y*700.)*.2,0.));if(h>1.2){alb=vec3(.36,.22,.14);rough=.4;}}
+float m=spl(r*.75,.2+.62*smoothstep(.34,.0,r.y)+.14*smoothstep(1.1,.4,r.y)+.2*step(r.y,.0)-uWorn*.17);alb=mix(alb,${MUD}*(.8+.7*vnoise(r*30.)),m);rough=mix(rough,.3,m);N=normalize(N+m*.7*(vec3(vnoise(r*44.),vnoise(r*44.+7.),vnoise(r*44.+13.))-.5));N=mix(N,bead(N,r,60.,.45),.6*(1.-m)*(1.-sock)*(1.-uWorn));` }); B.add(new THREE.Mesh(g, leather(u)));
   // laces follow the leather
   const top = (x, z) => { let y = .5; for (let i = 0; i < 60; i++) { const d = upper(x, y, z); if (d < .001) break; y -= Math.max(d * .7, .001); } return y; }, L = [];
   const lace = (a, b, lift, r) => { const c = []; for (let i = 0; i <= 10; i++) { const t = i / 10, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; c.push(V(x, top(x, z) + .004 + Math.sin(t * Math.PI) * lift, z)); } L.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c), 20, r, 7)); };
   for (let i = 0; i < 5; i++) { const x = -.115 + i * .062; lace([x, -.052], [x + .055, .052], .012, .0095); lace([x, .052], [x + .055, -.052], .02, .0095); for (const s of [-1, 1]) { const t = new THREE.TorusGeometry(.0125, .004, 8, 16); t.rotateX(Math.PI / 2); t.translate(x, top(x, s * .054) + .002, s * .054); L.push(t); } }
   for (const s of [-1, 1]) { const o = V(-.135, top(-.135, 0) + .02, 0); L.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([o, V(-.12, o.y + .035, s * .05), V(-.08, o.y - .0, s * .115), V(-.06, o.y - .05, s * .125), V(-.1, o.y - .015, s * .07), o.clone().add(V(0, .004, 0))]), 40, .0085, 7)); L.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([o, V(-.1, o.y + .01, s * .06), V(-.05, o.y - .08, s * .11), V(-.03, o.y - .15, s * .145)]), 30, .0085, 7)); }
   const k = new THREE.SphereGeometry(.018, 12, 10); k.scale(1.1, .8, 1.3); k.translate(-.135, top(-.135, 0) + .018, 0); L.push(k);
-  B.add(new THREE.Mesh(merge(L), mk({ fpar: splat, frag: `alb=vec3(.72,.68,.58);rough=.6;N=normalize(N+.35*vec3(sin(vU.x*300.+vU.y*12.),cos(vU.x*300.-vU.y*12.),0.));float m=spl(vO*1.4,.42);alb=mix(alb,${MUD}*1.3,m);` })));
+  const lg = merge(L), lm = mk({ fpar: splat, frag: `alb=vec3(.72,.68,.58);rough=.6;N=normalize(N+.35*vec3(sin(vU.x*300.+vU.y*12.),cos(vU.x*300.-vU.y*12.),0.));float m=spl(vO*1.4,.42);alb=mix(alb,${MUD}*1.3,m);` }); B.add(new THREE.Mesh(lg, lm));
+  // the same cleat, cut at the collar, for everybody on the line
+  const wg = mesh((x, y, z) => Math.max(bootField(x, y, z), y - .46), [-.56, -.07, -.24], [.56, .52, .24], coarse ? .026 : .02), K = .3;
+  const kits = [[.62, .6, .55, .03], [.028, .026, .026, .78], [.74, .42, .04, .03], [.62, .6, .55, .7]].map(([a, b, c, s]) => leather({ uSole: u.uSole, uBase: { value: V(a, b, c) }, uStr: { value: s === .7 ? V(.74, .42, .04) : V(s, s * .96, s * .88) }, uWorn: { value: 1 } }));
+  shoe = (p, i) => { for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1, f = new THREE.Group(); f.add(new THREE.Mesh(wg, kits[[0, 1, 3, 2, 0, 1, 3][i % 7]]), new THREE.Mesh(lg, lm)); f.scale.set(K, K, K * -k); f.rotation.y = -Math.PI / 2; f.position.set(0, -1 - ANKLE.y, .265 * K); p.b['foot' + s].add(f); } };
   B.visible = false; scene.add(B); B.u = u; return B;
 }
 

@@ -37,10 +37,8 @@ function field(x0, y, z, kit) {
   let g = cone(x, y, z, [.095, -.06, 0, .09], [.1, -.5, .012, .054]); g = smin(g, ell(x, y, z, .1, -.27, .03, .075, .17, .065), .03);
   g = smin(g, ell(x, y, z, .1, -.5, .035, .04, .045, .035), .02);
   g = smin(g, cone(x, y, z, [.1, -.5, .01, .052], [.1, -.92, -.015, .036]), .02); g = smin(g, ell(x, y, z, .103, -.64, -.028, .05, .13, .052), .025);
-  // boot
-  let b = cone(x, y, z, [.1, -.9, -.018, .045], [.1, -.955, -.03, .043]); b = smin(b, cone(x, y, z, [.1, -.965, -.045, .038], [.106, -.972, .1, .04]), .03); b = smin(b, ell(x, y, z, .108, -.978, .135, .044, .03, .066), .02);
-  b = Math.max(b, -(y + 1.0)); for (const [sx, sz] of [[.08, -.07], [.12, -.07], [.075, .06], [.135, .07], [.085, .13], [.13, .15]]) b = Math.min(b, cone(x, y, z, [sx, -.995, sz, .013], [sx, -1.016, sz, .007]));
-  g = Math.min(g, b);
+  // knee-high sock; the cleat itself is its own finer mesh, worn on the foot bone
+  g -= .0045 * ss(-.575, -.583, y);
   d = smin(d, a, .035); d = smin(d, g, .03);
   if (kit) {
     // loose jersey and shorts, real hems with an edge
@@ -99,12 +97,13 @@ const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), tX = V(), tY = V(), tZ
 function frame(d0, f0, d1, f1, out) { const B = (m, d, f) => { tX.copy(d).normalize(); tY.copy(f).addScaledVector(tX, -f.dot(tX)).normalize(); tZ.crossVectors(tX, tY); return m.makeBasis(tX, tY, tZ); }; B(M1, d0, f0).transpose(); B(M2, d1, f1); return out.setFromRotationMatrix(M2.multiply(M1)); }
 const eul = new THREE.Euler();
 /** Pose in body space: lean the spine, put hands and feet somewhere, and the limbs follow. */
+export const ANKLE = J.footL;
 export class Rig {
   constructor(geo, mat) {
     this.bones = NAMES.map(n => { const b = new THREE.Bone(); b.name = n; return b; }); this.root = new THREE.Group(); this.root.add(...this.bones); this.bones.forEach((b, i) => b.position.copy(J[NAMES[i]]));
     this.mesh = new THREE.SkinnedMesh(geo, mat); this.mesh.frustumCulled = false; this.root.add(this.mesh); this.root.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(this.bones), new THREE.Matrix4());
     this.b = Object.fromEntries(this.bones.map(b => [b.name, b])); this.hand = { L: V(), R: V() };
-    this.p = { bend: 0, side: 0, twist: 0, head: [0, 0, 0], hL: V(.3, -.1, .1), hR: V(-.3, -.1, .1), eL: V(1, -.2, -.8), eR: V(-1, -.2, -.8), fL: V(.11, -.93, 0), fR: V(-.11, -.93, 0), kL: V(.1, 0, 1), kR: V(-.1, 0, 1), toeL: 0, toeR: 0, shrug: 0, palmL: 0, palmR: 0 };
+    this.p = { bend: 0, side: 0, twist: 0, head: [0, 0, 0], hL: V(.3, -.1, .1), hR: V(-.3, -.1, .1), eL: V(1, -.2, -.8), eR: V(-1, -.2, -.8), fL: V(.11, -.93, 0), fR: V(-.11, -.93, 0), kL: V(.1, 0, 1), kR: V(-.1, 0, 1), toeL: 0, toeR: 0, flatL: 0, flatR: 0, shrug: 0, palmL: 0, palmR: 0 };
   }
   limb(S, T, pole, l1, l2, q0, q1, rd, rf, A, B) { // two-bone IK
     const d = tmpA.copy(T).sub(S); let L = d.length(); const m = (l1 + l2) * .998; if (L > m) { L = m; } d.normalize(); const e = tmpB.copy(pole).addScaledVector(d, -pole.dot(d)).normalize(), c = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), s = Math.sqrt(Math.max(0, 1 - c * c));
@@ -118,14 +117,14 @@ export class Rig {
     for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1, cv = b['clav' + s]; at(J['clav' + s], cv.position); cv.quaternion.copy(C.quaternion).multiply(qb.setFromEuler(eul.set(0, 0, k * p.shrug)));
       const S = tmpS.copy(J['arm' + s]).sub(J['clav' + s]).applyQuaternion(cv.quaternion).add(cv.position), T = tmpT.copy(p['h' + s]).applyQuaternion(C.quaternion).add(C.position), P = tmpP.copy(p['e' + s]).applyQuaternion(C.quaternion); b['arm' + s].position.copy(S);
       this.limb(S, T, P, .28, .26, b['arm' + s].quaternion, b['fore' + s].quaternion, rdA.set(k, 0, 0), rfA.set(0, 0, 1), b['fore' + s].position, b['hand' + s].position); b['hand' + s].quaternion.copy(b['fore' + s].quaternion).multiply(qb.setFromEuler(eul.set(k * p['palm' + s], 0, 0))); this.hand[s].set(k * .1, -.02, .02).applyQuaternion(b['hand' + s].quaternion).add(b['hand' + s].position);
-      const H = tmpS.copy(J['thigh' + s]); b['thigh' + s].position.copy(H); this.limb(H, p['f' + s], p['k' + s], .44, .42, b['thigh' + s].quaternion, b['shin' + s].quaternion, rdA.set(0, -1, 0), rfA.set(0, 0, -1), b['shin' + s].position, b['foot' + s].position); b['foot' + s].quaternion.copy(b['shin' + s].quaternion).multiply(qb.setFromEuler(eul.set(p['toe' + s], 0, 0))); }
+      const H = tmpS.copy(J['thigh' + s]); b['thigh' + s].position.copy(H); this.limb(H, p['f' + s], p['k' + s], .44, .42, b['thigh' + s].quaternion, b['shin' + s].quaternion, rdA.set(0, -1, 0), rfA.set(0, 0, -1), b['shin' + s].position, b['foot' + s].position); b['foot' + s].quaternion.copy(b['shin' + s].quaternion).multiply(qb.setFromEuler(eul.set(p['toe' + s], 0, 0))); if (p['flat' + s]) b['foot' + s].quaternion.slerp(qb.setFromEuler(eul.set(0, k * .22, 0)), p['flat' + s]); }
   }
 }
 const tmpA = V(), tmpB = V(), tmpC = V(), tmpD = V(), tmpS = V(), tmpT = V(), tmpP = V(), rdA = V(), rfA = V(), qa = Q(), qb = Q();
 /** run cycle in body space; ph in turns, g = 0 jog .. 1 sprint. Returns pelvis bob. */
 export function run(r, ph, g = 1) {
   const p = r.p, T = Math.PI * 2; p.bend = .12 + .12 * g; p.twist = Math.sin(ph * T) * .28; p.side = 0; p.head = [-.12 * g, -p.twist * .7, 0];
-  for (const [s, k, o] of [['L', 1, 0], ['R', -1, .5]]) { const u = ((ph + o) % 1 + 1) % 1, f = p['f' + s];
+  for (const [s, k, o] of [['L', 1, 0], ['R', -1, .5]]) { const u = ((ph + o) % 1 + 1) % 1, f = p['f' + s]; p['flat' + s] = Math.max(1 - ss(.16, .32, u), ss(.9, 1, u));
     if (u < .34) { const t = u / .34; f.set(k * .07, -.9 + .02 * Math.sin(t * Math.PI), .34 - .86 * t); p['toe' + s] = -.15 + 1.0 * ss(.45, 1, t); }
     else { const t = (u - .34) / .66; f.set(k * .08, -.88 + Math.sin(Math.PI * Math.min(1, t * 1.18)) * (.34 + .2 * g), -.52 + .98 * ss(0, .85, t) - .12 * ss(.85, 1, t)); p['toe' + s] = .85 * (1 - ss(.2, .8, t)) - .15 * ss(.6, 1, t); }
     p['k' + s].set(k * .08, .1, 1); const a = -Math.cos((u - .05) * T); p['h' + s].set(k * (.24 - .06 * a), -.02 + .16 * Math.max(0, a) + .0, .1 + .3 * a); p['e' + s].set(k * .55, -.5, -1); }
