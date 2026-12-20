@@ -38,7 +38,7 @@ export class Air {
         if(p.y>-5.){for(int i=0;i<9;i++){vec4 a=trail[i],b=trail[i+1];if(a.w<=0.)break;vec3 ab=b.xyz-a.xyz,ap=p-a.xyz;float h=clamp(dot(ap,ab)/max(dot(ab,ab),1e-4),0.,1.);vec3 e=ap-ab*h;float l=length(e*vec3(1.,.8,1.));t-=1.25*exp(-l*l*1.1)*mix(a.w,b.w,h);}
           d=min((t-p.y)*.55,1.)-smoothstep(-3.2,-4.6,p.y)*1.6;}
         float w=-9.;if(wordA>0.)gap=min(gap,max(0.,abs(p.z+17.)-1.45));if(wordA>0.&&abs(p.z+17.)<1.6&&abs(p.x)<wordB.x*.5&&abs(p.y-wordB.z)<wordB.y*.5){nw=true;vec2 u=vec2(p.x/wordB.x+.5,(p.y-wordB.z)/wordB.y+.5);float m=textureLod(word,u,0.).r;float z=(p.z+17.)/.8;w=(m*3.1-1.2-z*z*.7)*wordA;kq=smoothstep(.5,1.,m)*.75+clamp((wordB.z+.9-p.y)*.24,0.,.6);gap=min(gap,max(.0,abs(p.z+17.)-.8));}
-        if(seal.w>0.){vec3 s=p-seal.xyz;gap=min(gap,max(0.,length(s)-9.));if(dot(s,s)<90.){nw=true;s*=sealS;float a=sin(s.x*.9-tt*.8)*.1*smoothstep(-2.,2.,s.x);s.y-=a;s.x+=.15;
+        if(seal.w>0.){vec3 s=p-seal.xyz;if(dot(s,s)<90.){nw=true;s*=sealS;float a=sin(s.x*.9-tt*.8)*.1*smoothstep(-2.,2.,s.x);s.y-=a;s.x+=.15;
           float e=cap(s,vec3(-1.62,.80,0.),vec3(-1.25,.28,0.),.52,.66);e=sm(e,cap(s,vec3(-1.25,.28,0.),vec3(-.25,-.24,0.),.66,.84),.4);e=sm(e,cap(s,vec3(-.25,-.24,0.),vec3(1.15,-.16,0.),.84,.54),.4);e=sm(e,cap(s,vec3(1.15,-.16,0.),vec3(2.15,.42,0.),.52,.26),.35);
           e=sm(e,el(s-vec3(-2.08,.64,0.),vec3(.30,.27,.32)),.2);
           vec3 f=s;f.z=abs(f.z);vec3 g=f-vec3(-.62,-1.12,.45);g.xy=mat2(.78,-.62,.62,.78)*g.xy;e=sm(e,el(g,vec3(.72,.22,.36)),.16);g=f-vec3(2.34,.74,.12);g.xy=mat2(.55,-.83,.83,.55)*g.xy;e=sm(e,el(g,vec3(.22,.50,.2)),.2);g=f-vec3(2.58,.40,.12);g.xy=mat2(.95,.3,-.3,.95)*g.xy;e=sm(e,el(g,vec3(.48,.19,.2)),.2);
@@ -53,13 +53,13 @@ export class Air {
         float hi=tower>.0?9.5:wordA>0.?max(7.5,wordB.z+wordB.y*.5):7.5,lo=-5.;float a=(hi-cp.y)/rd.y,b=(lo-cp.y)/rd.y;float t0=min(a,b),t1=max(a,b);t0=max(t0,0.);t1=min(min(t1,tm),135.);if(cp.y>hi&&rd.y>0.||cp.y<lo&&rd.y<0.)t1=-1.;
         vec3 L=vec3(0.);float T=1.,md=0.,mw=0.;float mu=dot(rd,sunD),ph=mix(hg(mu,.72)*1.25+hg(mu,.35)*.5,hg(mu,-.25),.34)*9.;
         float j=fract(ign(gl_FragCoord.xy)+fr*.61803);float t=t0+j*max(.1,t0*.02);int N=int(steps);float gap;
-        for(int i=0;i<N;i++){if(t>t1||T<.015)break;vec3 p=cp+rd*t;float ds=max(.13,t*.0165);float d=dens(p,t<42.,gap),kk=kq;if(nw)ds=min(ds,.2);
+        for(int i=0;i<N;i++){if(t>t1||T<.015)break;vec3 p=cp+rd*t;float ds=max(.13,t*.0165);float d=dens(p,t<42.,gap),kk=kq;if(nw&&wordA>0.)ds=min(ds,.2);
           if(d>.004){float od=0.,ls=.22,lt=.1+j*.1;float gg;for(int k=0;k<5;k++){lt+=ls;od+=dens(p+sunD*lt,k<1,gg)*ls;ls*=1.95;}
             float sh=exp(-od*1.55)*.85+exp(-od*.34)*.11;float pw=1.-exp(-d*5.5-.25);float hgt=smoothstep(-2.5,3.2,p.y);vec3 c=sunC*sh*ph*mix(.75,1.,pw)+mix(ambL,amb,hgt)*(.30+.62*smoothstep(-.9,.35,gap));
             c*=max(mix(vec3(1.),vec3(.50,.46,.60),kk),vec3(.05,.04,.07));if(city>0.){float cc=textureLod(mp,p.xz*.031,2.).y*textureLod(mp,p.xz*.006+.2,0.).x;c+=vec3(1.,.48,.16)*city*smoothstep(.34,.52,cc)*smoothstep(1.2,-2.6,p.y)*2.2;}
             if(flash.w>0.){vec3 f=p-flash.xyz;c+=vec3(.75,.85,1.25)*flash.w*exp(-dot(f,f)*.045)*(.35+sh);}
             float st=exp(-d*ds*2.15);float w=T*(1.-st);L+=c*w;md+=t*w;mw+=w;T*=st;t+=ds;}
-          else t+=max(nw?min(ds,.2):ds,min(gap*.55,6.));}
+          else t+=max(nw&&wordA>0.?min(ds,.2):ds,min(gap*.55,6.));}
         if(T<.02)T=0.;md=mw>0.?md/mw:tm;float fog=1.-exp(-pow(md*.0092,1.9));vec3 sk=skyc(normalize(vec3(rd.x,max(rd.y,.015)+.02,rd.z)));L=mix(L,sk*(1.-T),fog);
         o=vec4(L,T);od=vec4(min(md,900.),0.,0.,1.);}`, C);
     const R = this.ur = { tN: V(null), tZ: V(null), tH: V(null), ip: C.ip, cp: C.cp, pv: V(new THREE.Matrix4()), k: V(.9), px: V(new THREE.Vector2()) };
