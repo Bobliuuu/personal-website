@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { rng, coarse } from '/shared/kit.js';
-export const PX = coarse ? 120 : 190, H = 6, GAP = .62;
+export const PX = coarse ? 110 : 175, H = 6, GAP = .62;
 const V2 = a => a.map(p => new THREE.Vector2(p[0], p[1])), lathe = (p, n = 48) => new THREE.LatheGeometry(V2(p), n).rotateX(Math.PI / 2);
 export const tex = (c, rep) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };

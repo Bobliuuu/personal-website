@@ -72,7 +72,6 @@ const wireM = solidM({ shin: 1.5 }), stoneM = solidM({ stone: 1 });
 // drops hanging from the ring
 for (const [a, r] of [[-1.15, .05], [-1.9, .04], [-1.48, .065], [-2.3, .03]]) bubble(V3(Math.cos(a) * (ringR + .02), C0.y + Math.sin(a) * (ringR + .05) - .05, .02), r, { wob: V3(0, 0, 0), thk: .5, dim: 1 });
 // meadow
-{ const g = colored(new THREE.PlaneGeometry(220, 40), '#0c160a'); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, solidM({ stone: .6 })); m.position.set(50, -.97, 2); solid.add(m); }
 const rr = rng(4); { const blade = new THREE.PlaneGeometry(1, 1, 1, 6), a = blade.attributes.position; for (let i = 0; i < a.count; i++) { const v = a.getY(i) + .5; a.setXYZ(i, a.getX(i) * .03 * (1 - v * v * .92), v, v * v * .22); } blade.computeVertexNormals(); colored(blade, '#ffffff');
   const N = coarse ? 22000 : 46000, g = new THREE.InstancedMesh(blade, solidM({ trans: .9, sway: 1 }), N), o = new THREE.Object3D(), c = new THREE.Color(), cols = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const near = rr() < .5; o.position.set(-9 + rr() * 138, -.95, near ? -3 + rr() * 5.2 : -14 + rr() * 11); if (o.position.x > 76 && o.position.x < 96 && o.position.z > -3) o.position.x -= 24; o.rotation.set((rr() - .5) * .5, rr() * 6.28, (rr() - .5) * .45); const s = .5 + rr() * .62; o.scale.set(s * 1.1, s, s); o.updateMatrix(); g.setMatrixAt(i, o.matrix); c.setHSL(.23 + rr() * .1, .5, .045 + rr() * .06).toArray(cols, i * 3); }
   g.geometry.setAttribute('color', new THREE.InstancedBufferAttribute(cols, 3)); g.frustumCulled = false; solid.add(g);
