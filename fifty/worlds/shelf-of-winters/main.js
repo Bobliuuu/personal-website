@@ -1,18 +1,19 @@
 import * as THREE from 'three';
-import { content, loop, scroll, pointer, ready, h, dpr, rng, damp, smooth, clamp, lerp, reduced, coarse } from '/shared/kit.js';
+import { content, loop, scroll, pointer, ready, h, dpr, rng, damp, smooth, clamp, lerp, reduced, coarse, params } from '/shared/kit.js';
 import { Builder, shared, paint, tex } from './build.js';
 import { RAD, CY, field, servers, hall, stage, greenhouse, jobs, RACK, PLANTS } from './scenes.js';
 import { GLOBES, GY, village, frost, cat, base, sill, envelope } from './room.js';
 
 const P = content, portrait = innerWidth / innerHeight < .8;
+const T0 = performance.now(), lap = n => params.has('dbg') && console.log(n, performance.now() - T0 | 0);
 await Promise.all(['100px "Grand Hotel"', '600 30px "Josefin Sans"', '700 30px "Josefin Sans"'].map(f => document.fonts.load(f, 'Jerry')));
-const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); const DPR = dpr(1.5); R.setPixelRatio(DPR); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.autoClear = false; document.body.prepend(R.domElement);
+const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); const DPR = dpr(1.5); R.setPixelRatio(DPR); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.autoClear = false; document.body.prepend(R.domElement);
 const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, .02, 80);
 
 // --- light
 { const e = new THREE.Scene(), box = (x, y, z, w, hh, d, c, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i) })); m.position.set(x, y, z); e.add(m); }; e.background = new THREE.Color('#0d0e14'); box(0, 5, -12, 20, 9, .2, '#5d8fd0', 2.2); for (const x of [-4, 4]) box(x, 5, -11.8, .5, 9, .2, '#1a1814', 1); box(11, 5, 7, 4, 4, 4, '#ffb868', 13); box(-12, 3, 8, .2, 6, 5, '#7a4a30', .8); box(0, -8, 0, 40, .2, 40, '#4a3a30', .6); box(0, 14, 0, 30, .2, 30, '#2a2a38', .6); const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(e, .03).texture; S.environmentIntensity = .42; }
 const win = new THREE.DirectionalLight('#8db8ff', 2.4); win.castShadow = true; win.shadow.mapSize.set(2048, 2048); win.shadow.bias = -.0006; win.shadow.normalBias = .012; win.shadow.radius = 5; S.add(win, win.target);
-const lamp = new THREE.SpotLight('#ffbd78', 900, 60, .62, .8, 2); lamp.position.set(12, 9.5, 11); lamp.target.position.set(-1, 0, -.4); lamp.castShadow = true; lamp.shadow.mapSize.set(2048, 2048); lamp.shadow.bias = -.0005; lamp.shadow.normalBias = .02; lamp.shadow.radius = 6; S.add(lamp, lamp.target);
+const lamp = new THREE.SpotLight('#ffcf9c', 760, 60, .62, .8, 2); lamp.position.set(12, 9.5, 11); lamp.target.position.set(-1, 0, -.4); lamp.castShadow = true; lamp.shadow.mapSize.set(2048, 2048); lamp.shadow.bias = -.0005; lamp.shadow.normalBias = .02; lamp.shadow.radius = 6; S.add(lamp, lamp.target);
 const spare = [0, 1].map(() => { const l = new THREE.PointLight('#fff', 0, 2, 2); S.add(l); return l; });
 
 // --- room
@@ -26,11 +27,12 @@ const vN = village(0), vD = village(1), outM = new THREE.ShaderMaterial({ unifor
 const out = new THREE.Mesh(new THREE.PlaneGeometry(58, 29), outM); out.position.set(0, 5.6, -15); S.add(out);
 const paneM = (map, w) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { m: { value: map }, px: { value: 1 / w }, d: { value: 0 } }, vertexShader: 'varying vec2 u;varying vec3 w;void main(){u=uv;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `uniform sampler2D m;uniform float px,d;varying vec2 u;varying vec3 w;void main(){float a=texture2D(m,u).a;vec2 g=vec2(texture2D(m,u+vec2(px,0.)).a-a,texture2D(m,u+vec2(0.,px*1.8)).a-a);vec3 n=normalize(vec3(-g*2.2,1.));vec3 L=normalize(vec3(9.,5.,12.)-w);vec3 V=normalize(cameraPosition-w);float s=pow(max(dot(reflect(-L,n),V),0.),18.);float warm=max(dot(n,L),0.);
 vec3 cold=mix(vec3(.16,.31,.58),vec3(.95,.72,.6),d);vec3 c=cold*(.62+.9*a)+vec3(1.,.62,.3)*warm*.16*(1.-.5*d)+vec3(1.,.85,.65)*s*.5;gl_FragColor=vec4(c,clamp(a*.96+.03,0.,.97));}` });
-const panes = [[0, 10.36, portrait ? [['Jerry', .383, .22, 250], ['Zhu', .385, .40, 250]] : [['Jerry Zhu', .41, .325, 350]], 1], [-8.85, 6.7, null, 2], [8.85, 6.7, null, 3]].map(([x, w, text, seed]) => { const W = seed === 1 ? 2048 : 1024, H = Math.round(W * 7.7 / w), m = new THREE.Mesh(new THREE.PlaneGeometry(w, 7.7), paneM(frost(W, H, { seed, text, fog: seed === 1 ? .7 : .55, ferns: seed === 1 ? 110 : 80 }), W)); m.position.set(x, 4.25, -2.28); m.renderOrder = 1; sillG.add(m); return m; });
+const panes = [[0, 10.36, portrait ? [['Jerry', .383, .22, 250], ['Zhu', .385, .40, 250]] : [['Jerry Zhu', .47, .40, 430]], 1], [-8.85, 6.7, null, 2], [8.85, 6.7, null, 3]].map(([x, w, text, seed]) => { const W = seed === 1 ? 2048 : 1024, H = Math.round(W * 7.7 / w), m = new THREE.Mesh(new THREE.PlaneGeometry(w, 7.7), paneM(frost(W, H, { seed, text, fog: seed === 1 ? .5 : .45, ferns: seed === 1 ? 110 : 80 }), W)); m.position.set(x, 4.25, -2.28); m.renderOrder = 1; sillG.add(m); return m; });
 
+lap('room');
 // --- globes
 const N = 560, made = [field, servers, hall, stage, (m) => greenhouse(m, leaf)].map(f => f(mat)), titles = [['Saturday, snowing', 'VARSITY ULTIMATE'], ['The cold aisle', 'SEVEN JOBS ON SEVEN RACKS'], ['Four in the morning', 'HACKATHONS'], ['One night only', 'SONG, DANCE, CLARINET'], ['Still growing', 'EIGHT THINGS FROM SEED'], ['Right here', 'THIS VERY WINDOWSILL']];
-const skyM = i => new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { a: { value: new THREE.Color(made[i]?.sky[0] || '#16325c') }, b: { value: new THREE.Color(made[i]?.sky[1] || '#8fb0d0') }, c: { value: new THREE.Color(made[i]?.sky[2] || '#0a1730') }, ins: { value: 0 }, eye: { value: 0 }, uT: shared.uT, d: { value: 0 } }, vertexShader: 'varying vec3 o,w;void main(){o=position;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `uniform vec3 a,b,c;uniform float ins,eye,uT,d;varying vec3 o,w;
+const skyM = i => new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { a: { value: new THREE.Color(made[i]?.sky[0] || '#16325c') }, b: { value: new THREE.Color(made[i]?.sky[1] || '#8fb0d0') }, c: { value: new THREE.Color(made[i]?.sky[2] || '#0a1730') }, ins: { value: 0 }, eye: { value: -1 }, uT: shared.uT, d: { value: 0 } }, vertexShader: 'varying vec3 o,w;void main(){o=position;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `uniform vec3 a,b,c;uniform float ins,eye,uT,d;varying vec3 o,w;
 float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float bx(vec2 p,vec2 c,vec2 s,float e){vec2 q=abs(p-c)-s;return smoothstep(e,-e,max(q.x,q.y));}
 vec4 cat(vec2 p){ // an enormous face on the far side of the glass
@@ -46,20 +48,20 @@ void main(){vec3 n=normalize(o);float y=n.y;vec3 k=mix(b,a,smoothstep(-.1,.42,y)
  float lam=smoothstep(.5,.05,length(q-vec2(.75,.4)));k+=lam*vec3(1.,.5,.2)*(n.z>0.?.9:.25);
  if(eye>-.5){vec3 f=normalize(vec3(.1,.30,-.95)),rx=normalize(cross(vec3(0,1,0),f)),uy=cross(f,rx);float z=dot(n,f);if(z>.2){vec2 p=vec2(-dot(n,rx),dot(n,uy))/z*1.12;vec4 ct=cat(p);k=mix(k,ct.rgb*1.15,ct.a*smoothstep(-.5,-.05,eye));}}
  vec3 V=normalize(w-cameraPosition);gl_FragColor=vec4(k*mix(.62,1.,ins),1.);}` });
-const glassM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: null }, res: { value: new THREE.Vector2() }, c: { value: new THREE.Vector2() }, d: { value: 0 }, k: { value: 1 } }, vertexShader: 'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `uniform sampler2D t;uniform vec2 res,c;uniform float d,k;varying vec3 n,w;
+const glassM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { z: { value: null }, nf: { value: null }, t: { value: null }, res: { value: new THREE.Vector2() }, c: { value: new THREE.Vector2() }, d: { value: 0 }, k: { value: 1 } }, vertexShader: 'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `uniform sampler2D t,z;uniform vec2 res,c,nf;uniform float d,k;varying vec3 n,w;
 float bx(vec2 p,vec2 q,vec2 s,float e){vec2 a=abs(p-q)-s;return smoothstep(e,-e,max(a.x,a.y));}
 vec3 room(vec3 r){vec3 o=mix(vec3(.03,.028,.035),vec3(.10,.07,.05),smoothstep(-.4,.8,r.y));if(r.z<0.){vec2 p=r.xy/-r.z;float m=bx(p,vec2(0.,.34),vec2(1.25,.42),.03)*(1.-smoothstep(.02,.05,.06-abs(abs(p.x)-.5)));o+=m*mix(vec3(.2,.38,.72),vec3(1.3,.95,.7),d)*(.7+.6*p.y);}
  vec3 L=normalize(vec3(.62,.46,.63));vec3 X=normalize(cross(vec3(0,1,0),L)),Y=cross(L,X);float z=dot(r,L);if(z>0.){vec2 p=vec2(dot(r,X),dot(r,Y))/z;float s=bx(p,vec2(0.),vec2(.1+p.y*-.12,.11),.012);o+=s*vec3(5.,3.3,1.7)+vec3(1.,.5,.2)*.35*exp(-dot(p,p)*9.);}
  float b=0.;for(float i=0.;i<9.;i++){float x=-1.2+i*.3;b+=smoothstep(.02,.008,length(r.xy/max(.2,abs(r.z))-vec2(x,.86-.07*abs(sin(i*1.57)))));}o+=b*vec3(2.4,1.4,.6)*step(r.z,0.);return o;}
-void main(){vec2 uv=gl_FragCoord.xy/res;vec3 V=normalize(cameraPosition-w),N=normalize(n);float nv=clamp(dot(N,V),0.,1.),s=sqrt(1.-nv*nv);
- vec2 e=uv-c;float b=pow(s,5.);vec2 o=-e*(b*.42*k)+e*(-.06*(1.-s*s));vec3 col;col.r=texture2D(t,uv+o*1.03).r;col.g=texture2D(t,uv+o).g;col.b=texture2D(t,uv+o*.97).b;
+void main(){vec2 uv=gl_FragCoord.xy/res;if(texture2D(z,uv).r<gl_FragCoord.z-.00002)discard;vec3 V=normalize(cameraPosition-w),N=normalize(n);float nv=clamp(dot(N,V),0.,1.),s=sqrt(1.-nv*nv);
+ vec2 e=uv-c;float b=pow(s,5.);vec2 o=-e*(b*.42*k)+e*(-.06*(1.-s*s));vec3 col;col.r=texture2D(t,uv+o*1.012).r;col.g=texture2D(t,uv+o).g;col.b=texture2D(t,uv+o*.988).b;
  float F=.035+.965*pow(1.-nv,5.);vec3 r=reflect(-V,N);vec3 q=room(r);col=mix(col*(1.-.25*pow(s,8.)),q,clamp(F,0.,.92));
  vec3 r2=reflect(-V,normalize(N+vec3(.0,.02,0.)));col+=room(-r2*vec3(1.,1.,1.))*.035*(1.-nv);col+=vec3(.5,.7,1.)*pow(s,24.)*.25;gl_FragColor=vec4(col,1.);}` });
-const glassS = new THREE.Scene(), sph = new THREE.SphereGeometry(1, 96, 64), skyG = new THREE.SphereGeometry(.985, 64, 40);
+const glassS = new THREE.Scene(), sph = new THREE.SphereGeometry(1, 96, 64), skyG = new THREE.SphereGeometry(.985, 64, 40), packG = (() => { const g = new THREE.SphereGeometry(.972, 80, 14, 0, 6.2832, 1.955, 1.0), n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(.8), 3)); g.setAttribute('aM', new THREE.BufferAttribute(new Float32Array(n * 4).map((_, i) => i % 4 ? 0 : .9), 4)); return g; })();
 const flakeM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 }, col: { value: new THREE.Color('#e6eefc') } }, vertexShader: 'attribute float s;varying float a;uniform float px;void main(){vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;float S=length(modelMatrix[0].xyz);float z=s*S*px/-q.z;a=smoothstep(.012,.06,-q.z)*min(1.,z/1.3);gl_PointSize=clamp(z,1.3,70.);a*=mix(1.,.5,smoothstep(14.,60.,z));}', fragmentShader: 'uniform vec3 col;varying float a;void main(){float r=length(gl_PointCoord-.5)*2.;float k=smoothstep(1.,.35,r);gl_FragColor=vec4(col,k*a*.92);}' });
 const globes = GLOBES.map(([x, z, r], i) => {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(r); const [bb, pl] = base(...titles[i], i); const bm = bb.mesh(mat); g.add(bm, pl);
-  const sky = new THREE.Mesh(skyG, skyM(i)); sky.position.y = GY; g.add(sky); const inner = new THREE.Group(); inner.scale.setScalar(1 / RAD); inner.position.y = GY - CY / RAD; g.add(inner); if (made[i]) inner.add(made[i].group);
+  const sky = new THREE.Mesh(skyG, skyM(i)); sky.position.y = GY; g.add(sky); const pack = new THREE.Mesh(packG, mat); pack.position.y = GY; g.add(pack); const inner = new THREE.Group(); inner.scale.setScalar(1 / RAD); inner.position.y = GY - CY / RAD; g.add(inner); if (made[i]) inner.add(made[i].group);
   const glass = new THREE.Mesh(sph, glassM.clone()); glass.position.y = GY; const gh = new THREE.Group(); gh.position.copy(g.position); gh.scale.copy(g.scale); gh.add(glass); glassS.add(gh);
   const L = made[i]?.lamp || ['#ffd9a0', 22, [0, 7, 4]], pt = new THREE.PointLight(L[0], L[1] * (r / RAD) ** 2 * 1.25, r * 2.4, 2); pt.position.set(x + L[2][0] / RAD * r, (GY - CY / RAD + L[2][1] / RAD) * r, z + L[2][2] / RAD * r); S.add(pt);
   // flakes live in glass coordinates (radius 1 about the centre)
@@ -67,20 +69,22 @@ const globes = GLOBES.map(([x, z, r], i) => {
   const fg = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(p, 3); pa.setUsage(THREE.DynamicDrawUsage); fg.setAttribute('position', pa); fg.setAttribute('s', new THREE.BufferAttribute(s, 1)); const fl = new THREE.Points(fg, flakeM); fl.position.y = GY; fl.frustumCulled = false; fl.renderOrder = 3; g.add(fl);
   S.add(g); return { g, gh, sky, glass, inner, pt, pa, p, v, s, r, x, z, hf: made[i]?.hf || (() => 0), w: new THREE.Vector3(x, GY * r, z), spin: 0, jolt: 0, ox: 0, vx: 0, shx: 0, shy: 0 };
 });
+lap('globes');
 // globe six holds the sill itself
-const MS = .062, mini = new THREE.Group(); { const c = sillG.clone(true); mini.add(c); for (const q of globes) { const k = q.g.clone(true); k.children = k.children.filter(o => !o.isPoints); if (q === globes[5]) k.children = k.children.filter(o => o !== k.children[3]); mini.add(k); } const o = out.clone(); o.scale.setScalar(.62); o.position.set(0, 4.6, -9); mini.add(o); mini.scale.setScalar(MS * RAD); mini.position.set(1.15 * MS * RAD, 2.5, -1.8); globes[5].inner.add(mini); const b = new Builder(); b.lathe([[0, .0], [10.4, 0], [10.9, .2]], '#dfe8f6', { cap: 1, rough: .9 }); globes[5].inner.add(b.mesh(mat)); }
+const MS = .062, mini = new THREE.Group(); { const c = sillG.clone(true); mini.add(c); for (const q of globes) { const k = q.g.clone(true); k.children = k.children.filter(o => !o.isPoints); if (q === globes[5]) k.children = k.children.filter(o => o !== globes[5].inner && o.scale.x === 1); mini.add(k); } const o = out.clone(); o.scale.setScalar(.62); o.position.set(0, 4.6, -9); mini.add(o); mini.scale.setScalar(MS * RAD); mini.position.set(1.15 * MS * RAD, 2.5, -1.8); globes[5].inner.add(mini); const b = new Builder(); b.lathe([[0, .0], [10.4, 0], [10.9, .2]], '#dfe8f6', { cap: 1, rough: .9 }); globes[5].inner.add(b.mesh(mat)); }
 let miniCat; mini.traverse(o => { if (o.userData.eyes) miniCat = o; });
 // snow beyond the window
 const outSnow = (() => { const n = 900, r = rng(6), p = new Float32Array(n * 3), s = new Float32Array(n); for (let i = 0; i < n; i++) { p[i * 3] = (r() - .5) * 30; p[i * 3 + 1] = r() * 14 - 2; p[i * 3 + 2] = -3 - r() * 11; s[i] = .04 + r() * .05; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('s', new THREE.BufferAttribute(s, 1)); const m = flakeM.clone(); m.vertexShader = m.vertexShader.replace('void main(){', 'uniform float uT;void main(){').replace('vec4(position,1.)', 'vec4(position.x+sin(uT*.4+position.y*2.)*.5+uT*.12*s*8.,mod(position.y-uT*(.35+s*7.),14.)-2.,position.z,1.)'); m.uniforms.uT = shared.uT; const q = new THREE.Points(g, m); q.frustumCulled = false; S.add(q); return q; })();
 // steam
 const steam = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.6, 1, 20), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: shared.uT }, vertexShader: 'varying vec2 u;uniform float uT;void main(){u=uv;vec3 p=position;p.x+=sin(uv.y*5.-uT*1.1)*.14*uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}', fragmentShader: 'varying vec2 u;uniform float uT;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){vec2 p=u*vec2(3.,3.4)-vec2(0.,uT*.55);float f=n(p+n(p*1.7+uT*.1)*1.4)*.6+n(p*2.3)*.4;float e=smoothstep(.5,.1,abs(u.x-.5))*smoothstep(0.,.12,u.y)*smoothstep(1.,.35,u.y);gl_FragColor=vec4(vec3(1.,.9,.8),smoothstep(.42,.85,f)*e*.34);}' })); steam.position.set(5.55, 2.15, .95); steam.renderOrder = 4; S.add(steam);
 
+lap('mini');
 // --- camera script. G(i, x,y,z) is metres inside globe i.
 const G = (i, x, y, z) => { const q = GLOBES[i], r = q[2]; return [q[0] + x / RAD * r, (GY - CY / RAD + y / RAD) * r, q[1] + z / RAD * r]; };
 const F = (i, dx = 0, dy = .35, d = 4.6) => { const q = GLOBES[i]; return [q[0] + dx, GY * q[2] + dy, q[1] + d * q[2]]; }, FL = (i, dx = 0, dy = 0) => { const q = GLOBES[i]; return [q[0] + dx, GY * q[2] - .12 + dy, q[1]]; };
 const K = []; const key = (p, pos, look, fov = 40, sx = 0, o = {}) => K.push({ p, v: [...pos, ...look, fov, sx, o.sy ?? 0, o.ap ?? 1, o.m ?? 0] }); // m = scale world for interpolation
 const px = portrait;
-key(0, px ? [-1.2, 3.75, 13.4] : [.1, 3.3, 15.4], px ? [-1.2, 3.55, 0] : [.1, 3.05, 0], px ? 41 : 34); key(.035, px ? [-1.2, 3.6, 12.6] : [-.4, 3.1, 14], px ? [-1.2, 3.5, 0] : [-.4, 2.9, 0], px ? 41 : 34);
+key(0, px ? [-1.2, 3.75, 13.4] : [.55, 3.3, 15.4], px ? [-1.2, 3.55, 0] : [.55, 3.05, 0], px ? 41 : 34); key(.035, px ? [-1.2, 3.6, 12.6] : [-.4, 3.1, 14], px ? [-1.2, 3.5, 0] : [-.4, 2.9, 0], px ? 41 : 34);
 const enter = (p, i, side = .22) => { key(p - .022, F(i, 0, .42, 4.5), FL(i), 34, side); key(p - .008, F(i, 0, .3, 3.9), FL(i), 34, side); };
 enter(.092, 0);
 key(.112, G(0, -1.5, 2.3, 8.4), G(0, .2, 1.6, 0), 46, .16); key(.14, G(0, -.4, 1.5, 5.2), G(0, 1.2, 1.2, 0), 46, .18);
@@ -148,7 +152,7 @@ void main(){vec2 uv=u,asp=vec2(res.y/res.x,1.);if(rip>0.){vec2 c=(u-.5)/asp;floa
  s=mix(s,vec3(.82,.9,1.),white);vec2 v=(u-.5);s*=1.-dot(v,v)*.72;s=aces(s*1.12);s=mix(vec3(dot(s,vec3(.3,.6,.1))),s,1.1);s=mix(s,s*s*(3.-2.*s),.28);s+=vec3(.0,.006,.02)*(1.-s)*(1.-dawn);s=pow(s,vec3(1./2.2));s+=(h(gl_FragCoord.xy+fract(uT)*91.)-.5)*.022;gl_FragColor=vec4(s,1.);}` });
 const PR = R.getPixelRatio();
 const size = () => { const w = innerWidth, hh = Math.max(innerHeight, R.domElement.clientHeight || 0); R.setSize(w, hh, false); const W = Math.round(w * PR), H = Math.round(hh * PR); rtA.setSize(W, H); rtB.setSize(W, H); cam.aspect = w / hh; post.uniforms.res.value.set(W, H); globes.forEach(g => g.glass.material.uniforms.res.value.set(W, H)); }; size(); addEventListener('resize', size);
-globes.forEach(g => (g.glass.material.uniforms.t.value = rtA.texture));
+globes.forEach(g => { const u = g.glass.material.uniforms; u.t.value = rtA.texture; u.z.value = rtA.depthTexture; });
 
 // --- shake
 const ray = new THREE.Raycaster(), pv = new THREE.Vector2(); let held = null, lastX = 0, lastY = 0, inside = -1; const pick = e => { if (inside >= 0) return globes[inside]; pv.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(pv, cam); const hit = ray.intersectObjects(globes.map(g => g.glass), false)[0]; return hit && globes.find(g => g.glass === hit.object); };
@@ -164,6 +168,7 @@ const step = (g, t, dt, sv) => { // liquid: one slow vortex, some turbulence, dr
 const pos = new THREE.Vector3(), look = new THREE.Vector3(), tmp = new THREE.Vector3(), col = new THREE.Color(); let dawn = 0, frame = 0, shadowKey = '';
 const moon = [['#a8c4ff', 3.0, [-.6, .75, -.35]], ['#9fd8e6', 1.0, [.3, 1, .25]], ['#9aa8ff', 1.0, [.5, .9, .4]], ['#ff9a70', 1.1, [-.5, .9, .9]], ['#b8e8d0', 1.6, [.65, .8, .25]], ['#9ab8ff', 1.6, [.2, .8, .8]]];
 for (const g of globes) { g.jolt = .35; for (let i = 0; i < 260; i++) step(g, i / 30, 1 / 30, 0); }
+lap('sim');
 loop((t, dt) => {
   shared.uT.value = reduced ? 4 : t; const p = scroll.p, c = sample(p); pos.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]);
   inside = globes.findIndex(g => pos.distanceTo(g.w) < g.r * .985); const ig = globes[inside], sc = ig ? ig.r / RAD * 1.1 : .35; const dist = pos.distanceTo(look);
@@ -171,10 +176,10 @@ loop((t, dt) => {
   cam.position.copy(pos); cam.fov = c[6]; cam.near = ig ? .004 : .02; cam.far = 80; cam.lookAt(look); const W = innerWidth, H = innerHeight; cam.setViewOffset(W, H, -c[7] * W, c[8] * H, W, H); cam.updateProjectionMatrix();
   // crossing the glass
   let rip = 0, near = -1; globes.forEach((g, i) => { const d = Math.abs(pos.distanceTo(g.w) / g.r - 1), k = smooth(.16, .0, d); if (k > rip) { rip = k; near = i; } }); if (Math.abs(p - SW) < .004) rip = Math.max(rip, 1 - Math.abs(p - SW) / .004); post.uniforms.rip.value = reduced ? 0 : rip; post.uniforms.white.value = smooth(.0022, 0, Math.abs(p - SW)) * .9 + (reduced ? rip * .6 : 0);
-  dawn = smooth(SW, .995, p); outM.uniforms.d.value = dawn; panes.forEach(m => (m.material.uniforms.d.value = dawn)); post.uniforms.dawn.value = dawn; post.uniforms.nf.value.set(cam.near, cam.far); post.uniforms.foc.value = dist * (ig ? 1 : 1); post.uniforms.ap.value = ig ? .62 : lerp(.95, 1.5, smooth(12, 4, dist));
+  dawn = smooth(SW, .995, p); outM.uniforms.d.value = dawn; panes.forEach(m => (m.material.uniforms.d.value = dawn)); post.uniforms.dawn.value = dawn; post.uniforms.nf.value.set(cam.near, cam.far); post.uniforms.foc.value = dist * (ig ? 1 : 1); post.uniforms.ap.value = ig ? .62 : lerp(.28, 1.5, smooth(12.5, 4, dist));
   const open = p > .95; for (const k of [kitty, miniCat]) { const blink = (t % 5.3) < .14; k.userData.eyes.visible = open && !blink; k.userData.closed.visible = !open || blink; }
   // lights belong to wherever we are standing
-  const on = ig ? 0 : 1; lamp.intensity = on * lerp(900, 420, dawn) + (ig ? 90 : 0); S.environmentIntensity = ig ? .3 : lerp(.42, .7, dawn); const skey = ig ? 'g' + inside : 'room' + (dawn > 0 ? Math.round(dawn * 20) : 0);
+  const on = ig ? 0 : 1; lamp.intensity = on * lerp(760, 420, dawn) + (ig ? 90 : 0); S.environmentIntensity = ig ? .3 : lerp(.42, .7, dawn); const skey = ig ? 'g' + inside : 'room' + (dawn > 0 ? Math.round(dawn * 20) : 0);
   if (skey !== shadowKey) { shadowKey = skey; const s = win.shadow.camera; if (ig) { const m = moon[inside]; win.color.set(m[0]); win.intensity = m[1]; win.target.position.copy(ig.w); win.position.set(...m[2]).normalize().multiplyScalar(ig.r * 1.02).add(ig.w); s.left = s.bottom = -ig.r * .95; s.right = s.top = ig.r * .95; s.near = .01; s.far = ig.r * 2; win.shadow.normalBias = .004 * ig.r; win.shadow.bias = -.0008; win.shadow.radius = 3; } else { win.color.set('#86b2ff').lerp(col.set('#ffb787'), dawn); win.intensity = lerp(2.2, 5.2, dawn); win.target.position.set(0, 0, 0); win.position.set(lerp(-5, 6, dawn), 9, -11); s.left = -13; s.right = 13; s.bottom = -6; s.top = 12; s.near = 1; s.far = 30; win.shadow.normalBias = .03; win.shadow.radius = 5; } s.updateProjectionMatrix(); lamp.castShadow = !ig; }
   spare.forEach((l, i) => { const q = ig && made[inside]?.lamps?.[i]; if (q) { const w = G(inside, ...q); l.position.set(...w); l.color.set(made[inside].lamp[0]); l.distance = ig.r * 1.4; l.intensity = 13 * (ig.r / RAD) ** 2; } else l.intensity = 0; });
   const eye = globes[4].sky.material.uniforms.eye; eye.value = inside === 4 ? smooth(.896, .912, p) * ((t % 4.7) < .16 ? .05 : 1) - .6 * (1 - smooth(.893, .902, p)) : -1; if (made[0].disc) { made[0].disc.rotation.y = t * 5; made[0].disc.position.y = 1.62 + Math.sin(t * 1.7) * .02; }
@@ -183,6 +188,6 @@ loop((t, dt) => {
   sillG.visible = out.visible = outSnow.visible = !ig; steam.visible = !ig; steam.quaternion.copy(cam.quaternion); mini.visible = !ig ? pos.distanceTo(globes[5].w) < 9 : inside === 5; flakeM.uniforms.px.value = outSnow.material.uniforms.px.value = R.domElement.height / Math.tan(cam.fov * Math.PI / 360) / 1;
   R.setRenderTarget(rtA); R.clear(); R.render(S, cam); quad.material = copyM; R.setRenderTarget(rtB); R.render(qS, qC); if (!ig) R.render(glassS, cam); quad.material = post; R.setRenderTarget(null); R.render(qS, qC);
   for (const q of caps) { const o = smooth(q.a, q.a + .006, p) * (1 - smooth(q.b - .006, q.b, p)); if (o === q.o) continue; q.o = o; q.el.style.visibility = o > .01 ? 'visible' : 'hidden'; q.el.style.opacity = o; q.el.style.transform = `translateY(${(p < (q.a + q.b) / 2 ? 1 : -1) * (1 - o) * 18}px)`; }
-  if (++frame === 3) ready();
+  if (++frame === 3) { ready(); lap('frame'); }
 });
 if (new URLSearchParams(location.search).has('dbg')) window.__d = { S, cam, R, globes };

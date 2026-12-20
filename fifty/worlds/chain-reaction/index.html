@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Jerry Zhu: Chain Reaction</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Jerry Zhu, software engineer, as one long marble machine in a garage.">
+<link rel="stylesheet" href="/fonts/bowlby-one/font.css"><link rel="stylesheet" href="/fonts/allerta-stencil/font.css"><link rel="stylesheet" href="/fonts/gochi-hand/font.css"><link rel="stylesheet" href="/fonts/staatliches/font.css">
+<style>
+html,body{margin:0;background:#1b120c;color:#f6e7cd}body{height:1500vh;overflow-x:hidden}
+.sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hot{position:fixed;left:0;top:0;z-index:3;display:block;border-radius:8px;visibility:hidden}.hot:hover{box-shadow:0 0 0 3px #fff3}.hot:focus-visible{outline:4px solid #ffd27a;outline-offset:3px}
+button{font:400 22px/1 'Gochi Hand';color:#2a1a0e;background:#ecdcb4;border:0;cursor:pointer;padding:11px 18px 10px;box-shadow:0 3px 8px #0007;clip-path:polygon(0 8%,2% 0,4% 9%,97% 0,99% 10%,100% 92%,98% 100%,96% 93%,3% 100%,1% 92%)}button:focus-visible{outline:4px solid #7a1f10;outline-offset:-5px}
+#snd{position:fixed;right:22px;top:20px;z-index:4;transform:rotate(1.4deg)}
+#go{position:fixed;left:0;top:0;z-index:4;font-size:27px;transition:opacity .4s}
+#load{position:fixed;inset:0;z-index:9;background:#1b120c;display:grid;place-items:center;font:400 30px/1.2 'Gochi Hand';transition:opacity .9s}#load.off{opacity:0;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/webgpu":"/vendor/three/three.webgpu.js","three/tsl":"/vendor/three/three.tsl.js","three/addons/":"/vendor/three/addons/"}}</script></head>
+<body><div id="load" aria-live="polite">lining up the dominoes…</div><main class="sr" id="sr"></main><button id="go" type="button">go on, push it</button><button id="snd" type="button" aria-pressed="false">sound: off</button>
+<script type="module" src="./main.js"></script><script type="module" src="/shared/nav.js"></script></body></html>

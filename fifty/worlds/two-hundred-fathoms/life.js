@@ -11,10 +11,10 @@ const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlen
 export function kelp() {
   const G = new THREE.Group(), R = rng(7), st = [], bl = { iA: [], iB: [] }, sk = { iA: [] }; const N = coarse ? 54 : 96;
   for (let i = 0; i < N; i++) { let x, z; do { x = (R() - .5) * 62; z = 4 - R() * 48; } while ((Math.abs(x) < 4.6 && z > -15) || (Math.abs(x) < 2.2 && z > -24)); st.push([x, z, R(), -1.2 + R() * 1.1]); }
-  for (const [x, z, s, top] of st) { sk.iA.push(x, top, z, s); const n = coarse ? 54 : 76; for (let i = 0; i < n; i++) { const f = i / n, y = top - 34 * Math.pow(f, 1.12) - .12 * R(); bl.iA.push(x, y, z, s); bl.iB.push(i * 2.4 + R() * .8, (.75 + R() * .75) * (.75 + .5 * Math.sin(f * 3)) * 1.5, R(), top); } }
-  const head = `attribute vec4 iA,iB;vec3 sway(vec3 b,float y,float s){float k=clamp((y+36.)/36.,0.,1.);float a=k*k;return vec3(b.x+a*(2.6*sin(uT*.33+b.x*.12+b.z*.09+k*2.2)+.7*sin(uT*.9+s*20.+y*.35)),y,b.z+a*(1.1*sin(uT*.27+b.z*.2+k*2.)+.5*sin(uT*.7+s*30.+y*.3)));}`;
-  const g = new THREE.CylinderGeometry(.045, .07, 1, 5, 60, true); g.translate(0, -.5, 0);
-  G.add(inst(g, N, mat({ head, vert: `vec3 c=sway(iA.xyz,iA.y+position.y*36.,iA.w);w=vec4(c+vec3(position.x,0.,position.z),1.);nor=normalize(vec3(position.x,0.,position.z));done=true;`, frag: `gl_FragColor=vec4(finish(lit(vec3(.20,.17,.045),N,vW,.5),vW),1.);` }), sk));
+  for (const [x, z, s, top] of st) { sk.iA.push(x, top, z, s); const n = coarse ? 54 : 76; for (let i = 0; i < n; i++) { const f = i / n, y = top - 42 * Math.pow(f, 1.12) - .12 * R(); bl.iA.push(x, y, z, s); bl.iB.push(i * 2.4 + R() * .8, (.75 + R() * .75) * (.75 + .5 * Math.sin(f * 3)) * 1.5, R(), top); } }
+  const head = `attribute vec4 iA,iB;vec3 sway(vec3 b,float y,float s){float k=clamp((y+46.)/46.,0.,1.);float a=k*k;return vec3(b.x+a*(2.6*sin(uT*.33+b.x*.12+b.z*.09+k*2.2)+.7*sin(uT*.9+s*20.+y*.35)),y,b.z+a*(1.1*sin(uT*.27+b.z*.2+k*2.)+.5*sin(uT*.7+s*30.+y*.3)));}`;
+  const g = new THREE.CylinderGeometry(.04, .055, 1, 8, 60, true); g.translate(0, -.5, 0);
+  G.add(inst(g, N, mat({ head, vert: `vec3 c=sway(iA.xyz,iA.y+position.y*46.,iA.w);w=vec4(c+vec3(position.x,0.,position.z),1.);nor=normalize(vec3(position.x,0.,position.z));done=true;`, frag: `gl_FragColor=vec4(finish(lit(vec3(.20,.17,.045),N,vW,.5),vW),1.);` }), sk));
   // one blade: gas bladder at the root, then a ruffled strap
   const P = [], UV = [], I = [], L = 14, Wd = 4; for (let i = 0; i <= L; i++) for (let j = 0; j <= Wd; j++) { P.push(i / L, 0, j / Wd - .5); UV.push(i / L, j / Wd); if (i < L && j < Wd) { const a = i * (Wd + 1) + j; I.push(a, a + 1, a + Wd + 1, a + 1, a + Wd + 2, a + Wd + 1); } }
   const strap = buf(P, null, UV, I), blad = new THREE.SphereGeometry(1, 8, 6); blad.applyMatrix4(M4(.06, 0, 0, 0, 0, 0, [.07, .035, .035]));
